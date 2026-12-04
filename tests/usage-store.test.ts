@@ -72,6 +72,21 @@ describe('UsageService', () => {
     expect(service.view().unlimited).toBe(true)
   })
 
+  it('测试身份切换后立即生效：会员放行，免费按额度扣减', () => {
+    const store = new UsageStore(tempFile(), () => AT, { video: 1 })
+    let pro = false
+    const license = { isPro: () => pro } as unknown as LicenseService
+    const service = new UsageService({ store, license, now: () => AT, devUnlimited: false })
+    expect(service.consume('video').allowed).toBe(true)
+    expect(service.view()).toMatchObject({ pro: false, unlimited: false, used: { video: 1 } })
+    pro = true
+    expect(service.consume('video').allowed).toBe(true)
+    expect(store.snapshot().used.video).toBe(1)
+    expect(service.view()).toMatchObject({ pro: true, unlimited: false })
+    pro = false
+    expect(service.consume('video').allowed).toBe(false)
+  })
+
   it('超限触发一次购买窗回调', () => {
     const store = new UsageStore(tempFile(), () => AT, { video: 0 })
     const license = { isPro: () => false } as unknown as LicenseService

@@ -151,10 +151,17 @@ export function ClipboardApp(): JSX.Element {
         })
       })
       .catch(() => api.app.contentReady())
+    // 支付成功/授权变化后重新取一次：底部的保留期提示当场从“免费 2 天”变成“会员 30 天”
+    const offLicense = api.license.onChanged(() => {
+      void api.clipboardHistory.get().then((next) => {
+        if (alive) setSnapshot(next)
+      })
+    })
     return () => {
       alive = false
       off()
       offRefresh()
+      offLicense()
     }
   }, [])
 
@@ -420,7 +427,14 @@ export function ClipboardApp(): JSX.Element {
                   {/* 文案按用户原样：“仅保存近 2 天的记录，升级延长至一个月”。
                       免费 2 天固定写在文案里；“一个月”是产品说法，不展开成 30 天。 */}
                   {tr('仅保存近 {n} 天的记录，', { n: snapshot.freeWindowDays })}
-                  {tr('升级')}
+                  {/* 「升级」是可点按钮：打开购买窗（会员页）。文案把“，升级延长至一个月”拆成三段不变 */}
+                  <button
+                    type="button"
+                    className="clip-upgrade"
+                    onClick={() => window.snapglass.purchase.open()}
+                  >
+                    {tr('升级')}
+                  </button>
                   {tr('延长至一个月')}
                 </span>
               </>

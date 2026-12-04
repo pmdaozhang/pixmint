@@ -31,6 +31,8 @@ export const flags = {
   shareE2e: has('--e2e-share'),
   purchaseShareE2e: has('--e2e-purchase-share'),
   firstShareE2e: has('--e2e-first-share'),
+  /** 测试身份回归：走首次分享托盘回调，由自动化测试决定点不点「分享」。 */
+  identityProE2e: has('--e2e-identity-pro'),
   ocrTranslateSmoke: has('--smoke-ocr-translate'),
   prepareSmoke: has('--smoke-prepare'),
   fastCaptureSmoke: has('--smoke-fast-capture'),
@@ -67,6 +69,7 @@ export function isAutomationRun(): boolean {
     flags.purchaseE2e ||
     flags.shareE2e ||
     flags.purchaseShareE2e ||
-    flags.firstShareE2e
+    flags.firstShareE2e ||
+    flags.identityProE2e
   )
 }

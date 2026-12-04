@@ -2,6 +2,7 @@ import type { BrowserWindow } from 'electron'
 import type { UsageFeature } from '../../shared/usage'
 import type { ClipboardService } from '../clipboard/service'
 import type { FeedbackService } from '../feedback'
+import type { IdentityTest } from '../identity-test'
 import type { LicenseService } from '../license/service'
 import type { PlatformServices } from '../platform'
 import type { ReferralService } from '../referral-service'
@@ -32,6 +33,8 @@ export interface IpcContext {
   platformServices: PlatformServices
   usageService: UsageService
   licenseService: LicenseService
+  /** 开发版「测试身份」开关；打包版 enabled 恒为 false，IPC 直接拒绝修改。 */
+  identityTest: () => IdentityTest
   referralService: ReferralService
   applySystemSettings: () => void
   openSettingsWindow: () => void

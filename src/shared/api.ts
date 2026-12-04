@@ -16,6 +16,8 @@ import type {
   RecorderStatePatch,
   Settings,
   DiagnosticsInfo,
+  TestIdentity,
+  TestIdentityState,
   UpdateState,
   VideoDoneMeta,
   WordCardEntry
@@ -36,7 +38,7 @@ import type {
   PurchaseOrderResult,
   ReferralQuote
 } from './license'
-import type { UsageFeature, UsageView } from './usage'
+import type { UsageEvaluation, UsageFeature, UsageView } from './usage'
 import type { ReferralProgress } from './referral'
 import type { ClipboardPasteResult, ClipboardSnapshot } from './clipboard'
 
@@ -169,6 +171,8 @@ export interface SnapglassApi {
   }
   usage: {
     get(): Promise<UsageView>
+    /** 仅开发版：真实走一次额度门禁（会扣次数、超限弹购买窗）；打包版返回 null。 */
+    testConsume(feature: UsageFeature, onExceeded?: boolean): Promise<UsageEvaluation | null>
   }
   license: {
     status(): Promise<LicenseStatus>
@@ -178,6 +182,14 @@ export interface SnapglassApi {
     devices(): Promise<LicenseDevice[]>
     unbind(deviceHash: string): Promise<void>
     trial(inviteCode: string): Promise<LicenseActivation>
+    /** 开发版「测试身份」当前档位；打包版 enabled 为 false。 */
+    testIdentity(): Promise<TestIdentityState>
+    /** 切换到不限制 / 免费 / 会员，立即生效（打包版无效）。 */
+    setTestIdentity(value: TestIdentity): Promise<TestIdentityState>
+    /** 主进程切换身份后通知设置窗刷新（返回取消订阅）。 */
+    onTestIdentityChanged(callback: () => void): () => void
+    /** 授权状态变化（支付成功、续签、退款）后触发，返回取消订阅。 */
+    onChanged(callback: () => void): () => void
   }
   referral: {
     /** 分享进度（已计有效次数 + 活动是否进行中），分享弹框与购买页共用 */

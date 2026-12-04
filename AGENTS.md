@@ -48,7 +48,7 @@ pnpm soak:memory
 - 进程名是 **`electron.exe`**，不是安装版的 `Pixmint.exe`；自检：`node scripts/pixmint-dev-status.mjs`。
 - 呼出截图覆盖层：按 `F1`；关闭：托盘「退出」。
 - 已有实例时先退出再启动，避免单例唤醒。
-- **会员 / 非会员切换**：启动时带环境变量 `PIXMINT_DEV_LICENSE=free`（非会员）或 `pro`（强制会员），不带则按本机真实授权。切换前必须关掉所有已运行的开发版（包含其他会话启动的），再启动，并用 `window.snapglass.license.status()` 和 `clipboardHistory.get()` 实测 `pro` 的值，确认后才反馈用户；不要只凭代码或日志推断。安装版 `Pixmint.exe` 和开发版共用单例锁：交付前必须确认安装版已退出（`Stop-Process -Name Pixmint -Force`），再启动开发版并用 `node scripts/pixmint-dev-status.mjs` 核验，最后告诉用户怎么打开入口；不要只报告“代码完成”。
+- **会员 / 非会员切换**：设置页「测试身份」二档——免费（默认）/ 会员，点一下即时生效、不用重启。**开关优先级最高**：选免费时，不管本机有没有付费授权，整个应用都按免费显示（授权文件保留）；切回会员时，付费拿到的授权照常生效。已打开的购买/分享窗会关闭后按新身份重开，设置窗和剪贴板窗原地刷新。选择记在 `userData/identity-test.json`；环境变量 `PIXMINT_DEV_LICENSE=pro|free` 只作首次启动的初始值兜底。打包版不显示该卡片，恒按真实授权。回归：`node e2e-test-identity.cjs`（切换）、`node e2e-identity-purchase.cjs`（免费付款→仍显示免费→切会员→已付费生效）、`node e2e-real-profile-check.cjs` / `e2e-real-profile-clipboard.cjs`（用真实资料，含真实授权）。切换前先退出所有开发版实例（单例锁）。
 
 ## 开发纪律
 

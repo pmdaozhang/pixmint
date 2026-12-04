@@ -40,12 +40,13 @@ import { createClipboardWindow, destroyClipboardWindow, isClipboardWindowVisible
 import { ClipboardService } from './clipboard/service'
 import { sendClipboardChanged } from './ipc/clipboard'
 import { DeviceIdStore } from './license/device-id'
-import { LicenseStore, safeStorageCipher } from './license/store'
+import { createLicenseCipher, LicenseStore } from './license/store'
 import { LicenseService } from './license/service'
 import { ReferralStore } from './referral-store'
 import { ReferralService, licenseCodeGetter } from './referral-service'
 import { UsageStore } from './usage-store'
 import { UsageService } from './services/usage-service'
+import { IdentityTest, identityFromEnv } from './identity-test'
 import type { UsageFeature } from '../shared/usage'
 import { StatusToast } from './windows/status-toast'
 import { RecorderManager } from './recording'
@@ -167,7 +168,10 @@ let referralStore: ReferralStore
 let referralService: ReferralService
 let usageStore: UsageStore
 let usageService: UsageService
+let identityTest: IdentityTest
 let tray: Tray | null = null
+/** 启动时的续签/按设备恢复是否已结束；结束前托盘文案按本地授权判断。 */
+let licenseSettled = false
 let trayActions: TrayActions | null = null
 let updateState: UpdateState = { status: 'idle' }
 let preloadPath = ''
@@ -175,7 +179,14 @@ const captureGate = new CaptureGate()
 
 function refreshTrayMenu(): void {
   if (tray && trayActions) {
-    tray.setContextMenu(buildTrayMenu(trayActions, settingsStore.get().language, updateState))
+    // 授权恢复结束前一律按免费显示，避免启动早期待用旧的本地授权亮出「终身会员」
+    tray.setContextMenu(
+      buildTrayMenu(
+        { ...trayActions, isSettled: () => licenseSettled },
+        settingsStore.get().language,
+        updateState
+      )
+    )
     tray.setToolTip(trayTooltip(updateState))
   }
 }
@@ -187,6 +198,73 @@ function syncTrayDownloadState(): void {
     tray,
     updateState.status === 'downloading' || updateState.status === 'verifying'
   )
+}
+
+/**
+ * 按本地 token 续签，或按设备恢复授权。
+ * 开发版选了「免费」由 LicenseService 的 devPro 屏蔽，本机真实授权照常续签但不生效。
+ */
+function restoreLicenseAtStartup(): void {
+  // 结束（含失败）后标记就绪并重建托盘：托盘在恢复完成前一律按免费显示，避免先亮「终身会员」再退回
+  const done = (): void => {
+    licenseSettled = true
+    refreshTrayMenu()
+  }
+  if (licenseStore.get().token) {
+    void licenseService
+      .refresh()
+      .catch((error: unknown) => {
+        logDiagnostic('license', `refresh failed: ${String(error)}`, 'warn')
+      })
+      .finally(done)
+  } else {
+    // 支付后立刻关掉应用的用户，下次启动按设备自动恢复授权。
+    void licenseService
+      .restoreByDevice()
+      .catch((error: unknown) => {
+        logDiagnostic('license', `restore failed: ${String(error)}`, 'debug')
+      })
+      .finally(done)
+  }
+}
+
+/**
+ * 开发版测试身份切换后立即生效：
+ * - 托盘菜单重建（升级会员 ↔ 终身会员、分享入口）；
+ * - 购买/分享窗关闭，下次打开按新身份渲染（会员页 / 购买套餐页）；
+ * - 已打开的设置窗、剪贴板窗刷新数据（剪贴板会员保留期随之重新计算）。
+ */
+function applyTestIdentity(): void {
+  refreshTrayMenu()
+  // 按页面路由识别：加载 index.html 后页面 <title> 会把窗口标题覆盖成 Pixmint，不能靠标题。
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (window.isDestroyed()) continue
+    const route = window.webContents.getURL().split('#')[1] ?? ''
+    if (route.startsWith('purchase') || route === 'share') {
+      window.close()
+    } else if (route === 'settings') {
+      window.webContents.send('test-identity:changed')
+    } else if (route === 'clipboard') {
+      window.webContents.send('clipboard-history:refresh')
+    }
+  }
+}
+
+/** 授权状态变化后：重建托盘菜单，并通知已打开的窗口刷新会员状态/额度。 */
+function notifyLicenseChanged(): void {
+  refreshTrayMenu()
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (window.isDestroyed()) continue
+    const route = window.webContents.getURL().split('#')[1] ?? ''
+    if (
+      route === 'settings' ||
+      route === 'clipboard' ||
+      route.startsWith('purchase') ||
+      route === 'share'
+    ) {
+      window.webContents.send('license:changed')
+    }
+  }
 }
 
 function applySystemSettings(): void {
@@ -337,29 +415,42 @@ function initServices(): void {
     getLanguage: () => settingsStore.get().language,
     getSettingsStore: () => settingsStore
   })
+  // 开发版「测试身份」二档开关：免费（真实额度，界面同免费用户）/ 会员（模拟 Pro），设置页即时切换。
+  // 打包发布版恒定 free；升级/恢复流程会按下方逻辑把本机真实授权恢复成会员。
+  identityTest = new IdentityTest({
+    enabled: !app.isPackaged,
+    filePath: join(app.getPath('userData'), 'identity-test.json'),
+    initial: identityFromEnv(process.env),
+    onChange: () => applyTestIdentity()
+  })
   clipboardService = new ClipboardService({
     settingsStore,
-    // 只在授权服务就绪后判断会员；开发版若用 PIXMINT_DEV_LICENSE=pro 强制会员，这里同样生效
+    // 只在授权服务就绪后判断会员；测试身份选「会员」时同样生效
     isPro: () => {
       if (licenseService) return licenseService.isPro()
-      return !app.isPackaged && process.env.PIXMINT_DEV_LICENSE === 'pro'
+      return identityTest.isPro()
     },
     dataDir: join(app.getPath('userData'), 'clipboard'),
     // 历史变化只推给剪贴板窗口；窗口没开时 onChanged 的接收方为空
     onChanged: (next) => sendClipboardChanged(BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.getTitle() === 'Pixmint 剪贴板历史') ?? null, next)
   })
   deviceIdStore = new DeviceIdStore(join(app.getPath('userData'), 'device.json'))
-  licenseStore = new LicenseStore(
-    join(app.getPath('userData'), 'license.json'),
-    safeStorageCipher(safeStorage)
-  )
+  const licenseFilePath = join(app.getPath('userData'), 'license.json')
+  // 是否使用系统加密写授权文件：正式版恒用；开发版只认“本程序写过”的标记，
+  // 避免把此前未加密的真实授权改成加密后读不出来。
+  const licenseCipher = createLicenseCipher(safeStorage, licenseFilePath)
+  licenseStore = new LicenseStore(licenseFilePath, licenseCipher)
   licenseService = new LicenseService({
     store: licenseStore,
     deviceId: () => deviceIdStore.get(),
-    onChange: () => refreshTrayMenu(),
-    // 开发版默认是免费用户；需要预览会员页时设置 PIXMINT_DEV_LICENSE=pro。
+    // 授权状态变化（激活、续签、退款）：重建托盘，并让已打开的设置/购买/剪贴板窗按新状态刷新。
+    // 支付成功后设置页的「免费版」要当场变成「Pro 已激活」，不能等用户重开窗口。
+    onChange: () => notifyLicenseChanged(),
     // 打包发布版恒为 false。
-    devPro: !app.isPackaged && process.env.PIXMINT_DEV_LICENSE === 'pro',
+    identityActive: () => identityTest.enabled,
+    devPro: () => identityTest.isPro(),
+    // 测试身份开关优先级最高：选免费时本机授权（含付费后的）一律不生效；授权文件保留，切回会员即恢复
+    devFree: (acquiredAt) => identityTest.affectsLicenseAcquiredAt(acquiredAt),
     fetchImpl: (url, init) =>
       net.fetch(url, init as RequestInit) as unknown as Promise<{
         ok: boolean
@@ -385,9 +476,9 @@ function initServices(): void {
   usageService = new UsageService({
     store: usageStore,
     license: licenseService,
-    // 源码运行（开发版）不限制次数，方便自测；打包发布版恢复每日额度。
-    // PIXMINT_ENFORCE_QUOTA=1 用于让自动化测试在开发版里也验证限制逻辑。
-    devUnlimited: !app.isPackaged && process.env.PIXMINT_ENFORCE_QUOTA !== '1',
+    // 开发版也必须按真实每日额度扣减（测试身份选「会员」时由 Pro 放行），
+    // 这样免费身份和真实免费用户完全一致。
+    devUnlimited: false,
     onExceeded: (feature: UsageFeature) => {
       overlayManager.hideAll()
       createPurchaseWindow(preloadPath, feature)
@@ -456,6 +547,7 @@ function initServices(): void {
     platformServices,
     usageService,
     licenseService,
+    identityTest: () => identityTest,
     referralService,
     applySystemSettings,
     openSettingsWindow: () => createSettingsWindow(preloadPath),
@@ -471,18 +563,7 @@ function initServices(): void {
     }
   })
   applySystemSettings()
-  if (!app.isPackaged && process.env.PIXMINT_DEV_LICENSE === 'free') {
-    // 开发版强制免费：跳过 refresh / 按设备恢复授权，否则本机的真实终身授权会把菜单又变成会员
-  } else if (licenseStore.get().token) {
-    void licenseService.refresh().catch((error: unknown) => {
-      logDiagnostic('license', `refresh failed: ${String(error)}`, 'warn')
-    })
-  } else {
-    // 支付后立刻关掉应用的用户，下次启动按设备自动恢复授权。
-    void licenseService.restoreByDevice().catch((error: unknown) => {
-      logDiagnostic('license', `restore failed: ${String(error)}`, 'debug')
-    })
-  }
+  restoreLicenseAtStartup()
   // 好友从分享链接安装：ref 可能来自启动参数，也可能来自安装器写在 userData 的命令行文件。
   // 服务端按设备去重，重复启动/登录自启只会被忽略，不会重复计次。
   const argvFriendCode = referralService.friendRefArg(process.argv)
@@ -554,6 +635,80 @@ function openStartupWindow(): void {
   createSettingsWindow(preloadPath)
 }
 
+/**
+ * 创建托盘（用户可见的真实菜单）。
+ * 背景：以前要在各自分支里重复建托盘，设置页 E2E 没有托盘，身份开关回归测不到真实菜单；
+ *       启动时按设备恢复授权的过程排在托盘之后，托盘会因为晚到的一次刷新显示成会员。
+ * 设计意图：所有需要常驻的启动路径统一走这里，并把恢复授权的刷新挂到托盘建好之后。
+ */
+function ensureTray(): void {
+  if (tray) return
+  trayActions = buildRealTrayActions()
+  tray = createTray(trayActions, settingsStore.get().language)
+  exposeTrayMenuForE2e()
+  // 环境变量方式仅限真实验收脚本：便于脚本读当前真实托盘菜单
+  if (process.env.PIXMINT_TEST_HOOKS === '1' && !app.isPackaged) {
+    ;(globalThis as Record<string, unknown>).__pixmintTrayMenu = () =>
+      buildTrayMenu({ ...trayActions!, isSettled: () => licenseSettled }, settingsStore.get().language, updateState)
+  }
+}
+
+/**
+ * 等待启动时的续签/按设备恢复授权结束。
+ * 首屏渲染本身已由 show-when-ready 门控，晚到的授权刷新只会重建托盘菜单，不会让设置窗先闪。
+ * 返回的 Promise 在完成（含失败）时 resolve。
+ */
+function waitForLicenseSettled(): Promise<void> {
+  if (licenseSettled) return Promise.resolve()
+  return new Promise((resolve) => {
+    const timer = setInterval(() => {
+      if (!licenseSettled) return
+      clearInterval(timer)
+      resolve()
+    }, 100)
+    timer.unref?.()
+  })
+}
+
+/** 真实托盘菜单回调（与用户看到的完全一致）。 */
+function buildRealTrayActions(): TrayActions {
+  return {
+    onCapture: () => {
+      void startCapture()
+    },
+    onClipboard: () => openClipboardHistory(),
+    isClipboardEnabled: () => settingsStore.get().clipboardHistoryEnabled,
+    onSettings: () => createSettingsWindow(preloadPath),
+    onUpgrade: () => {
+      overlayManager.hideAll()
+      createPurchaseWindow(preloadPath)
+    },
+    onFeedback: () => createFeedbackWindow(preloadPath),
+    getShare: () => {
+      // 已购用户不再展示活动；活动结束后菜单项整体消失
+      if (licenseService.isPro()) return null
+      const progress = referralService.progress()
+      return progress.active ? progress : null
+    },
+    onShare: () => {
+      // 弹框先渲染本地缓存，同步一次后 1.2 秒内自动刷新进度
+      void referralService.sync().catch(() => {})
+      createShareWindow(preloadPath)
+    },
+    onShowUpdate: () => createWhatsNewWindow(preloadPath),
+    onQuit: () => app.quit(),
+    isPro: () => licenseService.isPro(),
+    isSettled: () => licenseSettled
+  }
+}
+
+/** 仅自动化测试（--e2e-identity-pro）：让测试按身份读取/点击真实托盘菜单。 */
+function exposeTrayMenuForE2e(): void {
+  if (!flags.identityProE2e) return
+  ;(globalThis as Record<string, unknown>).__pixmintTrayMenu = () =>
+    buildTrayMenu({ ...(trayActions as TrayActions), isSettled: () => licenseSettled }, settingsStore.get().language, updateState)
+}
+
 function registerLifecycle(): void {
   app.on('activate', () => {
     if (!isAutomationRun() && preloadPath) openStartupWindow()
@@ -595,7 +750,13 @@ if (!isAutomationRun() && !app.requestSingleInstanceLock()) {
       void referralService.registerFriend(code).then(() => referralService.sync(true)).catch(() => {})
       return
     }
-    if (!isAutomationRun() && preloadPath) openStartupWindow()
+    if (!preloadPath) return
+    // 开发版真实验收（PIXMINT_TEST_HOOKS=1）：第二个实例只唤出设置窗，绕过首次引导
+    if (process.env.PIXMINT_TEST_HOOKS === '1' && !app.isPackaged) {
+      createSettingsWindow(preloadPath)
+      return
+    }
+    if (!isAutomationRun()) openStartupWindow()
   })
 
   app.whenReady().then(() => {
@@ -608,8 +769,13 @@ if (!isAutomationRun() && !app.requestSingleInstanceLock()) {
       return
     }
     initServices()
+    ensureTray()
     if (flags.settingsE2e) {
       createSettingsWindow(preloadPath)
+      // 设置页 E2E 也带真实托盘：创建后等一次按设备恢复（旧流程会把托盘改成会员），再进测试断言
+      if (flags.identityProE2e) {
+        void waitForLicenseSettled().finally(() => exposeTrayMenuForE2e())
+      }
       return
     }
     if (flags.onboardingE2e) {
@@ -634,9 +800,10 @@ if (!isAutomationRun() && !app.requestSingleInstanceLock()) {
         getShare: () => referralService.progress(),
         onShare: () => createShareWindow(preloadPath),
         onQuit: () => app.quit(),
-        isPro: () => false
+        isPro: () => licenseService.isPro()
       }
-      createShareWindow(preloadPath)
+      // --e2e-identity-pro：复用这条托盘回调路径，但先不弹分享窗，由测试按身份点击托盘「分享」
+      if (!flags.identityProE2e) createShareWindow(preloadPath)
       return
     }
     if (flags.purchaseShareE2e) {
@@ -686,34 +853,7 @@ if (!isAutomationRun() && !app.requestSingleInstanceLock()) {
       return
     }
     startMetricsSampling()
-    trayActions = {
-      onCapture: () => {
-        void startCapture()
-      },
-      onClipboard: () => openClipboardHistory(),
-      isClipboardEnabled: () => settingsStore.get().clipboardHistoryEnabled,
-      onSettings: () => createSettingsWindow(preloadPath),
-      onUpgrade: () => {
-        overlayManager.hideAll()
-        createPurchaseWindow(preloadPath)
-      },
-      onFeedback: () => createFeedbackWindow(preloadPath),
-      getShare: () => {
-        // 已购用户不再展示活动；活动结束后菜单项整体消失
-        if (licenseService.isPro()) return null
-        const progress = referralService.progress()
-        return progress.active ? progress : null
-      },
-      onShare: () => {
-        // 弹框先渲染本地缓存，同步一次后 1.2 秒内自动刷新进度
-        void referralService.sync().catch(() => {})
-        createShareWindow(preloadPath)
-      },
-      onShowUpdate: () => createWhatsNewWindow(preloadPath),
-      onQuit: () => app.quit(),
-      isPro: () => licenseService.isPro()
-    }
-    tray = createTray(trayActions, settingsStore.get().language)
+    ensureTray()
     syncTrayDownloadState()
     if (flags.debugTrayMenu) {
       setTimeout(() => tray?.popUpContextMenu(), 500)

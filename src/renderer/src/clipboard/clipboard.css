@@ -466,8 +466,14 @@
 }
 
 .clip-upgrade {
+  /* 行内按钮：不改变前后文字的行高与基线，避免按钮把这一行撑高 */
+  display: inline;
+  margin: 0;
   padding: 0 1px;
+  font: inherit;
   font-size: 11px;
+  line-height: inherit;
+  vertical-align: baseline;
   font-weight: 600;
   color: var(--member-gold);
   background: none;

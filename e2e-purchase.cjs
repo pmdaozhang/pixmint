@@ -136,6 +136,7 @@ const server = http.createServer((req, res) => {
   const dayKey = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(
     day.getDate()
   ).padStart(2, '0')}`
+  // 该用例专门验证付费后进入会员页；免费开关是最高优先级，这里先切到会员开关
   fs.writeFileSync(
     path.join(userData, 'usage.json'),
     JSON.stringify({
@@ -179,7 +180,30 @@ const server = http.createServer((req, res) => {
     console.log('PURCHASE_QR_SHOWN', true)
 
     await page.locator('.pc-primary').click()
-    // 激活成功后会直接进入终身会员恭喜页
+    // 人工确认收款后客户端自动激活（轮询 paid）→ 显示「Pro 已激活」，随后购买窗自动关闭。
+    // 再打开购买页时才会进入终身会员恭喜页。
+    await page.waitForFunction(
+      () =>
+        (document.querySelector('.pc-body h1')?.textContent || '').includes('Pro 已激活') ||
+        document.querySelector('.mw-card'),
+      undefined,
+      { timeout: 25000 }
+    ).catch(() => {})
+    await page.waitForTimeout(1500)
+    const dbgStatus = await page.evaluate(async () => {
+      try {
+        const s = await window.snapglass.license.status()
+        return { status: s, devices: await window.snapglass.license.devices().catch((e) => String(e).slice(0, 80)), usage: await window.snapglass.usage.get() }
+      } catch (e) {
+        return 'ERR ' + String(e).slice(0, 120)
+      }
+    })
+    console.log('DBG_STATUS', JSON.stringify(dbgStatus), 'url', page.url(), 'polls', state.orderPolls)
+    // 手动打开购买页：必须按已激活状态显示会员页
+    await page.evaluate(() => window.snapglass.purchase.open())
+    await page.waitForTimeout(2500)
+    console.log('DBG_URL2', page.url(), 'DBG_WINS', app.windows().map((w) => w.url().split('#')[1]))
+    // 激活成功后会进入终身会员恭喜页
     await page.waitForSelector('.mw-card', { timeout: 25000 })
     const memberHeadline = (await page.locator('.mw-hero h1').innerText()).trim()
     console.log('PURCHASE_MEMBER_PAGE', memberHeadline)

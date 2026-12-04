@@ -55,6 +55,11 @@ async function waitHealth(timeout = 15000) {
   server.stderr.on('data', (data) => process.env.VERBOSE && console.log('SRV_ERR', String(data)))
 
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'pixmint-license-user-'))
+  // 全新的资料目录默认没有“测试身份”记录：开发版按真实授权走，不经过免费开关
+  fs.writeFileSync(
+    path.join(userData, 'settings.json'),
+    JSON.stringify({ onboardingCompleted: true, onboardingVersion: 99 })
+  )
   const now = new Date()
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
     now.getDate()
@@ -78,6 +83,7 @@ async function waitHealth(timeout = 15000) {
       env: {
         ...process.env,
         PIXMINT_USER_DATA_DIR: userData,
+        PIXMINT_DEV_LICENSE: '',
         PIXMINT_LICENSE_URL: `http://127.0.0.1:${PORT}/v1`,
         PIXMINT_LICENSE_PUBLIC_KEY: publicPem
       }
@@ -87,6 +93,8 @@ async function waitHealth(timeout = 15000) {
     await page.waitForSelector('.pc-card', { timeout: 15000 })
     await page.locator('.pc-primary').click()
     await page.waitForSelector('.pc-qr img', { timeout: 10000 })
+    await sleep(8000)
+    console.log('DBG_LIVE', JSON.stringify(await page.evaluate(() => window.snapglass.license.status())), (await page.locator('.pc-body').innerText()).slice(0, 60).replace(/\s+/g, ' '))
     await page.waitForFunction(
       () => (document.querySelector('.pc-body h1')?.textContent || '').includes('Pro 已激活'),
       undefined,

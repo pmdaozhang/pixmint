@@ -1,3 +1,4 @@
+import { generateKeyPairSync, sign } from 'node:crypto'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -6,6 +7,26 @@ import { LicenseService } from '../src/main/license/service'
 import { LicenseStore, PLAIN_CIPHER } from '../src/main/license/store'
 
 const NOW = 1_800_000_000_000
+
+/** 用全局 dev 公钥签发一份合法授权 token（与 e2e 服务端同一套格式）。 */
+const { publicKey: TEST_PUBLIC_KEY, privateKey: TEST_PRIVATE_KEY } = generateKeyPairSync('ed25519')
+process.env.PIXMINT_LICENSE_PUBLIC_KEY = TEST_PUBLIC_KEY.export({ type: 'spki', format: 'pem' }).toString()
+function makeSignedToken(): string {
+  const payload = {
+    v: 1,
+    kid: 'dev',
+    plan: 'pro',
+    lic: 'lic_1',
+    dev: 'device-a',
+    iat: NOW,
+    exp: null,
+    upd: null,
+    feat: ['pro']
+  }
+  const part = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
+  const signature = sign(null, Buffer.from(part, 'utf8'), TEST_PRIVATE_KEY).toString('base64url')
+  return `${part}.${signature}`
+}
 
 function createService(devPro: boolean, fetchImpl = (): never => {
   throw new Error('开发版会员预览不应请求授权服务')
@@ -54,9 +75,81 @@ describe('LicenseService 开发版会员预览', () => {
     })
   })
 
+  it('devPro 传函数时每次调用重新判断（设置页即时切换）', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pixmint-license-'))
+    let pro = false
+    const service = new LicenseService({
+      store: new LicenseStore(join(dir, 'license.json'), PLAIN_CIPHER),
+      deviceId: () => 'device-a',
+      fetchImpl: (() => {
+        throw new Error('不应请求授权服务')
+      }) as never,
+      now: () => NOW,
+      devPro: () => pro,
+      identityActive: () => true
+    })
+    expect(service.status().pro).toBe(false)
+    pro = true
+    expect(service.status().pro).toBe(true)
+    expect(service.status().code).toBe('PM261112-DEV1')
+    pro = false
+    expect(service.status().pro).toBe(false)
+  })
+
+  it('测试身份开关优先级最高：选免费时付费授权也不生效，切回会员立即生效', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pixmint-license-'))
+    const store = new LicenseStore(join(dir, 'license.json'), PLAIN_CIPHER)
+    const token = makeSignedToken()
+    let pro = false
+    const service = new LicenseService({
+      store,
+      deviceId: () => 'device-a',
+      fetchImpl: (() => {
+        throw new Error('不应请求授权服务')
+      }) as never,
+      now: () => NOW,
+      devPro: () => pro,
+      // 开关在 NOW-1000 时切到免费：之后拿到的授权都屏蔽，之前的照常生效
+      devFree: (acquiredAt) => !pro && acquiredAt > NOW - 1000,
+      identityActive: () => true
+    })
+    expect(service.status().pro).toBe(false)
+    // 开关之前就有的授权照常生效；之后写入（付费后）的授权按免费显示
+    store.save({ code: 'PM261101-ABCDEF', token, lastRefreshAt: NOW - 5000 })
+    expect(service.status().pro).toBe(true)
+    store.save({ code: 'PM261204-NEW001', token, lastRefreshAt: NOW })
+    expect(service.status().pro).toBe(false)
+    expect(service.status().pro).toBe(false)
+    expect(service.status().code).toBeNull()
+    // 切回会员：刚付费的授权立即生效
+    pro = true
+    expect(service.status().pro).toBe(true)
+    expect(service.isPro()).toBe(true)
+    expect(service.status().code).toBe('PM261112-DEV1')
+  })
+
   it('devPro 关闭且无授权时仍是免费用户', () => {
     const status = createService(false).status()
     expect(status.pro).toBe(false)
     expect(status.plan).toBeNull()
+  })
+
+  it('正式版（identityActive=false）完全忽略测试身份开关', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pixmint-license-'))
+    const store = new LicenseStore(join(dir, 'license.json'), PLAIN_CIPHER)
+    const service = new LicenseService({
+      store,
+      deviceId: () => 'device-a',
+      fetchImpl: (() => {
+        throw new Error('不应请求授权服务')
+      }) as never,
+      now: () => NOW,
+      devPro: () => false,
+      devFree: () => true,
+      identityActive: () => false
+    })
+    store.save({ token: makeSignedToken(), code: 'PM261204-REAL01', lastRefreshAt: NOW })
+    expect(service.status().pro).toBe(true)
+    expect(service.status().code).toBe('PM261204-REAL01')
   })
 })

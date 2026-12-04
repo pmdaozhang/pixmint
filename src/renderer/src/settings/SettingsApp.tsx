@@ -1,6 +1,13 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import type { JSX } from 'react'
-import type { DiagnosticsInfo, Settings, ThemeSetting, UpdateState } from '@shared/types'
+import type {
+  DiagnosticsInfo,
+  Settings,
+  TestIdentity,
+  TestIdentityState,
+  ThemeSetting,
+  UpdateState
+} from '@shared/types'
 import type { LicenseStatus } from '@shared/license'
 import type { UsageView } from '@shared/usage'
 import { describeUpdate } from '@shared/update'
@@ -34,6 +41,7 @@ export function SettingsApp(): JSX.Element {
   const [translationKey, setTranslationKey] = useState('')
   const [updateState, setUpdateState] = useState<UpdateState>({ status: 'idle' })
   const [licenseStatus, setLicenseStatus] = useState<LicenseStatus | null>(null)
+  const [testIdentity, setTestIdentity] = useState<TestIdentityState | null>(null)
   const [usage, setUsage] = useState<UsageView | null>(null)
   const [booted, setBooted] = useState(false)
   const language = settings?.language ?? 'zh-CN'
@@ -43,6 +51,14 @@ export function SettingsApp(): JSX.Element {
   const flash = (message: string): void => {
     setToast(message)
     window.setTimeout(() => setToast(''), 1800)
+  }
+
+  const refreshLicense = async (): Promise<void> => {
+    setLicenseStatus(await window.snapglass.license.status().catch(() => null))
+  }
+
+  const refreshUsage = async (): Promise<void> => {
+    setUsage(await window.snapglass.usage.get().catch(() => null))
   }
 
   const load = async (): Promise<void> => {
@@ -61,6 +77,13 @@ export function SettingsApp(): JSX.Element {
     } catch (error) {
       console.warn('DIAGNOSTICS_INFO_FAILED', error)
     }
+    // 开发版才有的「测试身份」；打包版 enabled=false，整块不渲染
+    try {
+      const nextIdentity = await window.snapglass.license.testIdentity()
+      setTestIdentity(nextIdentity.enabled ? nextIdentity : null)
+    } catch {
+      setTestIdentity(null)
+    }
     applyTheme(nextSettings.theme)
     setBooted(true)
   }
@@ -72,6 +95,23 @@ export function SettingsApp(): JSX.Element {
 
   useEffect(() => {
     void load()
+  }, [])
+
+  // 支付成功/授权变化后，设置页的 Pro 卡片、额度当场刷新，不用重开窗口
+  useEffect(() => {
+    return window.snapglass.license.onChanged(() => {
+      void Promise.all([refreshLicense(), refreshUsage()])
+    })
+  }, [])
+
+  // 主进程切换身份后（同一窗口的其他入口、剪贴板窗等）刷新会员状态和额度
+  useEffect(() => {
+    return window.snapglass.license.onTestIdentityChanged(() => {
+      void Promise.all([refreshLicense(), refreshUsage()]).then(async () => {
+        const identity = await window.snapglass.license.testIdentity().catch(() => null)
+        if (identity?.enabled) setTestIdentity(identity)
+      })
+    })
   }, [])
 
   // 等初始数据和主题都渲染完成（两次 rAF 保证已出帧）再让主进程显示窗口。
@@ -516,6 +556,46 @@ export function SettingsApp(): JSX.Element {
             </div>
           )}
         </section>
+
+        {/* 开发版「测试身份」：是否可用由主进程判断（打包版 enabled=false），不依赖构建模式 */}
+        {testIdentity && (
+          <section className="card">
+            <div className="card-title">
+              <Icon name="crown" size={16} />
+              {tr('测试身份')}
+            </div>
+            <div className="row">
+              <div className="row-label">
+                <strong>{tr('当前身份')}</strong>
+                <span>{tr('免费按每日额度扣减，会员不限次数；界面与真实用户一致')}</span>
+              </div>
+              <div className="row-actions">
+                <div className="segmented">
+                  {(
+                    [
+                      ['free', tr('免费')],
+                      ['pro', tr('会员')]
+                    ] as Array<[TestIdentity, string]>
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      className={testIdentity.value === value ? 'on' : ''}
+                      onClick={async () => {
+                        if (testIdentity.value === value) return
+                        const next = await window.snapglass.license.setTestIdentity(value)
+                        setTestIdentity(next)
+                        await Promise.all([refreshLicense(), refreshUsage()])
+                        flash(tr('已切换到「{name}」身份', { name: label }))
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {diagnostics && (import.meta.env.DEV || diagnostics.safeMode) && (
           <section className="card">

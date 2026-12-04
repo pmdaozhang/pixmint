@@ -66,6 +66,14 @@ export interface DiagnosticsInfo {
   safeMode: boolean
 }
 
+/** 开发版「测试身份」，只在未打包时可用。 */
+export type TestIdentity = 'free' | 'pro'
+
+export interface TestIdentityState {
+  enabled: boolean
+  value: TestIdentity
+}
+
 export interface DisplayCapture {
   displayId: number
   bounds: Rect

@@ -20,6 +20,8 @@ export interface TrayActions {
   onShare: () => void
   onQuit: () => void
   isPro: () => boolean
+  /** 启动时的续签/按设备恢复是否已结束；未结束时托盘先按免费显示，避免晚到的刷新显示成会员。 */
+  isSettled?: () => boolean
 }
 
 /**
@@ -80,7 +82,9 @@ export function buildTrayMenu(
   language: Language,
   update: UpdateState = { status: 'idle' }
 ): Menu {
-  const pro = actions.isPro()
+  // 授权恢复完成前不显示会员：否则启动时托盘会先按本机旧授权显示「终身会员」，
+  // 恢复完成后再改回「升级会员」，用户会看到菜单在两种身份间跳动。
+  const pro = (actions.isSettled?.() ?? true) && actions.isPro()
   const updateItems = updateMenuItems(actions, language, update)
   if (updateItems.length > 0) updateItems.push({ type: 'separator' })
   return Menu.buildFromTemplate([
@@ -177,7 +181,18 @@ export function setTrayDownloading(target: Tray, active: boolean): void {
   }, 600)
 }
 
-export function createTray(actions: TrayActions, language: Language): Tray {
+export function createTray(
+  actions: TrayActions,
+  language: Language,
+  isSettled: () => boolean = () => true
+): Tray {
+  // 弹出前一律按「恢复是否已结束」重建，避免右键时用到启动早期定下的旧菜单。
+  // 更新状态以 index.ts 的 refreshTrayMenu 为准；这里的重建只关心会员/分享入口。
+  const menuNow = (): Menu =>
+    buildTrayMenu(
+      { ...actions, isSettled: () => isSettled() && (actions.isSettled?.() ?? true) },
+      language
+    )
   refreshSystemTrayTheme()
   const tray = new Tray(trayImage())
   const updateIcon = (): void => {
@@ -201,14 +216,14 @@ export function createTray(actions: TrayActions, language: Language): Tray {
   tray.removeAllListeners('right-click')
   tray.on('right-click', () => {
     if (tray.isDestroyed()) return
-    tray.setContextMenu(buildTrayMenu(actions, language))
+    tray.setContextMenu(menuNow())
     tray.popUpContextMenu()
   })
   // Windows 上 setContextMenu 后左键单击不会自动弹出，手动弹出；
   // 分享进度可能在菜单收起期间变化，弹出前重建一次，保证小字里的次数是最新的。
   tray.on('click', () => {
     if (tray.isDestroyed()) return
-    tray.setContextMenu(buildTrayMenu(actions, language))
+    tray.setContextMenu(menuNow())
     tray.popUpContextMenu()
   })
   return tray

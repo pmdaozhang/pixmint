@@ -13,6 +13,15 @@ export function registerLicenseIpc(ctx: IpcContext): void {
   const license = ctx.licenseService
 
   handle('license:status', z.tuple([]), () => license.status())
+  // 开发版「测试身份」：不限制 / 免费 / 会员。打包版 enabled=false，set 不会生效。
+  handle('license:test-identity-get', z.tuple([]), () => {
+    const identity = ctx.identityTest()
+    return { enabled: identity.enabled, value: identity.get() }
+  })
+  handle('license:test-identity-set', z.tuple([z.enum(['free', 'pro'])]), (_event, [value]) => {
+    const identity = ctx.identityTest()
+    return { enabled: identity.enabled, value: identity.set(value) }
+  })
   handle('license:activate', z.tuple([codeSchema]), (_event, [code]) => license.activate(code))
   handle('license:restore', z.tuple([]), () => license.restoreByDevice())
   handle('license:refresh', z.tuple([]), () => license.refresh())

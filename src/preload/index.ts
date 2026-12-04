@@ -17,7 +17,7 @@ import type {
 } from '../shared/license'
 import type { ReferralProgress } from '../shared/referral'
 import type { ClipboardSnapshot } from '../shared/clipboard'
-import type { UsageFeature, UsageView } from '../shared/usage'
+import type { UsageEvaluation, UsageFeature, UsageView } from '../shared/usage'
 import type {
   GifDoneMeta,
   OverlayCompletePayload,
@@ -31,6 +31,8 @@ import type {
   Rect,
   Settings,
   DiagnosticsInfo,
+  TestIdentity,
+  TestIdentityState,
   UpdateState,
   VideoDoneMeta
 } from '../shared/types'
@@ -204,7 +206,10 @@ const api: SnapglassApi = {
     minimize: () => ipcRenderer.send('whats-new:minimize')
   },
   usage: {
-    get: () => ipcRenderer.invoke('usage:get') as Promise<UsageView>
+    get: () => ipcRenderer.invoke('usage:get') as Promise<UsageView>,
+    /** 仅开发版发版前回归：真实走一次额度门禁；打包版返回 null。 */
+    testConsume: (feature: UsageFeature, onExceeded = true) =>
+      ipcRenderer.invoke('usage:test-consume', feature, onExceeded) as Promise<UsageEvaluation | null>
   },
   license: {
     status: () => ipcRenderer.invoke('license:status') as Promise<LicenseStatus>,
@@ -216,7 +221,22 @@ const api: SnapglassApi = {
     unbind: (deviceHash: string) =>
       ipcRenderer.invoke('license:unbind', deviceHash) as Promise<void>,
     trial: (inviteCode: string) =>
-      ipcRenderer.invoke('license:trial', inviteCode) as Promise<LicenseActivation>
+      ipcRenderer.invoke('license:trial', inviteCode) as Promise<LicenseActivation>,
+    testIdentity: () =>
+      ipcRenderer.invoke('license:test-identity-get') as Promise<TestIdentityState>,
+    setTestIdentity: (value: TestIdentity) =>
+      ipcRenderer.invoke('license:test-identity-set', value) as Promise<TestIdentityState>,
+    onTestIdentityChanged: (callback: () => void) => {
+      const listener = () => callback()
+      ipcRenderer.on('test-identity:changed', listener)
+      return () => ipcRenderer.removeListener('test-identity:changed', listener)
+    },
+    /** 授权状态变化（支付成功、续签、退款）后通知窗口刷新。 */
+    onChanged: (callback: () => void) => {
+      const listener = () => callback()
+      ipcRenderer.on('license:changed', listener)
+      return () => ipcRenderer.removeListener('license:changed', listener)
+    }
   },
   referral: {
     progress: () => ipcRenderer.invoke('referral:progress') as Promise<ReferralProgress>,

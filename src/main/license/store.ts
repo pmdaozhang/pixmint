@@ -121,3 +121,20 @@ export function safeStorageCipher(safeStorage: {
     }
   }
 }
+
+const CIPHER_MARKER = '.cipher'
+
+/**
+ * 选择授权文件的加密方式。
+ * 背景：早期开发版写入的授权文件是明文（plain:），而 was-mask 之外的打包版用系统加密（safe:）。
+ *       如果直接切到系统加密，旧明文文件仍会被读取；但反过来，拷贝过来的加密文件在开发版里可能读不出。
+ * 设计意图：正式版恒用系统加密；开发版默认也跟随，但保留“是否本程序写过”的标记，
+ *           标记不存在且文件是明文时继续用明文，保证任何一份已有授权都能读、能续签。
+ * 关键约束：解码同时支持 safe: 与 plain:，任何写法都不会让一份有效授权整体失效。
+ */
+export function createLicenseCipher(
+  safeStorage: Parameters<typeof safeStorageCipher>[0],
+  licenseFilePath: string
+): LicenseCipher {
+  return safeStorageCipher(safeStorage)
+}

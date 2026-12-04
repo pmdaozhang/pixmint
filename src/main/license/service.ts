@@ -41,8 +41,20 @@ export interface LicenseServiceOptions {
   /**
    * 开发版模拟终身会员，只用于预览会员 UI；由主进程按 !app.isPackaged 注入，
    * 打包发布版永远为 false。不写本地授权文件，也不请求授权服务。
+   * 传函数时每次读取都重新判断，供设置页「测试身份」开关即时切换。
    */
-  devPro?: boolean
+  devPro?: boolean | (() => boolean)
+  /**
+   * 开发版「测试身份」选免费时：传入这份授权的获得时间，返回是否屏蔽。
+   * 开关优先级最高——开关生效之后拿到的授权（包括付费后）一律按免费显示；
+   * 开关之前就有的授权照常生效。只有开发版会读取；打包版永远不屏蔽。
+   */
+  devFree?: (acquiredAt: number) => boolean
+  /**
+   * 「测试身份」开关是否生效：仅开发版为 true。false（正式发版）时 devPro / devFree 一律忽略，
+   * 完全按本地真实授权显示。
+   */
+  identityActive?: () => boolean
 }
 
 export class LicenseApiError extends Error {
@@ -106,10 +118,44 @@ export class LicenseService {
     this.now = options.now ?? Date.now
   }
 
+  /** 「测试身份」开关是否生效：打包版恒为 false，开关与相关逻辑全部不参与。 */
+  private get identityControlled(): boolean {
+    return this.options.identityActive?.() === true
+  }
+
+  /** 开发版模拟会员是否生效；devPro 支持传函数，每次调用重新判断。 */
+  private get devPro(): boolean {
+    if (!this.identityControlled) return this.options.devPro === true
+    return (this.options.devPro as () => boolean)() === true
+  }
+
+  /** 开发版选了免费，且这份授权是在开关生效之后拿到的：屏蔽（等同真实免费用户）。 */
+  private masksAcquired(acquiredAt: number): boolean {
+    return this.identityControlled && this.options.devFree?.(acquiredAt) === true
+  }
+
+  /** 免费身份下的状态：没有可用授权，等同真实免费用户。 */
+  private freeStatus(): LicenseStatus {
+    return {
+      pro: false,
+      plan: null,
+      expiresAt: null,
+      updateUntil: null,
+      code: null,
+      devicesUsed: 0,
+      devicesMax: this.options.store.get().devicesMax ?? 3,
+      needsRefresh: false,
+      offline: false
+    }
+  }
+
   status(): LicenseStatus {
-    if (this.options.devPro) return this.devStatus()
+    // 测试身份选会员：模拟终身会员（支付后同样显示会员）
+    if (this.devPro) return this.devStatus()
     const record = this.options.store.get()
     const now = this.now()
+    // 测试身份开关优先级最高：开关生效后拿到的授权（含付费后的）按免费显示；切回会员即恢复
+    if (record.token && this.masksAcquired(record.lastRefreshAt)) return this.freeStatus()
     if (!record.token) {
       return {
         pro: false,
@@ -207,7 +253,7 @@ export class LicenseService {
   }
 
   async refresh(): Promise<LicenseStatus> {
-    if (this.options.devPro) return this.devStatus()
+    if (this.devPro) return this.devStatus()
     if (this.refreshing) return this.refreshing
     const record = this.options.store.get()
     if (!record.token) return this.status()
@@ -247,7 +293,7 @@ export class LicenseService {
   }
 
   async devices(): Promise<LicenseDevice[]> {
-    if (this.options.devPro) {
+    if (this.devPro) {
       const now = Math.floor(this.now() / 1000)
       return [
         {
