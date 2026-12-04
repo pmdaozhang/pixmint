@@ -12,6 +12,7 @@ export type IconName =
   | 'gif'
   | 'video'
   | 'copy'
+  | 'clipboard'
   | 'pin'
   | 'save'
   | 'close'
@@ -103,6 +104,14 @@ const paths: Record<IconName, JSX.Element> = {
       <rect x="3" y="6" width="13" height="12" rx="2.5" />
       <path d="M16 10.5 21 8v8l-5-2.5z" />
       <circle cx="7.3" cy="12" r="1.8" fill="#FF3B30" stroke="none" />
+    </>
+  ),
+  // 剪贴板历史：剪贴板 + 两条列表线，和普通"复制"图标区分开
+  clipboard: (
+    <>
+      <rect x="8" y="2" width="8" height="4" rx="1" />
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <path d="M8 11h8M8 15h5" />
     </>
   ),
   copy: (
@@ -203,7 +212,8 @@ const bounds: Partial<Record<IconName, IconBounds>> = {
   close: { x: 6, y: 6, width: 12, height: 12, padding: 2.4 },
   pin: { x: 2.8, y: 2.8, width: 18.4, height: 18.4, padding: -0.6 },
   save: { x: 5, y: 4, width: 14, height: 16 },
-  copy: { x: 5, y: 5, width: 14, height: 14 }
+  copy: { x: 5, y: 5, width: 14, height: 14 },
+  clipboard: { x: 4, y: 2, width: 16, height: 20 }
 }
 
 const OPTICAL_PADDING = 1.2

@@ -4,6 +4,8 @@ import { clamp } from '../../shared/geometry'
 import type { PinEditLayout, PinInit, Point } from '../../shared/types'
 import { clampOpacity, fitPinWindowSize, nextPinSize } from '../pin-state'
 import { copyImageBytes, notify, saveImageBytes } from '../image-utils'
+import { rememberSaveDir, showSaveDialogRemembering } from '../save-dir'
+import type { SettingsStore } from '../settings-store'
 import { loadRoute } from './load'
 
 interface PinState {
@@ -26,7 +28,11 @@ const EDIT_GAP = 8
 export class PinManager {
   private readonly pins = new Map<number, PinState>()
 
-  constructor(private readonly preloadPath: string) {}
+  /** settingsStore 可选：没有时可运行，但保存对话框不会记住上次的文件夹。 */
+  constructor(
+    private readonly preloadPath: string,
+    private readonly settingsStore?: SettingsStore
+  ) {}
 
   create(imageBytes: Uint8Array, width: number, height: number, position: Point): BrowserWindow {
     const display = screen.getDisplayNearestPoint(position)
@@ -138,13 +144,22 @@ export class PinManager {
   async save(webContentsId: number): Promise<string | null> {
     const state = this.pins.get(webContentsId)
     if (!state) return null
-    const result = await dialog.showSaveDialog({
+    const options = {
       title: '保存贴图',
       defaultPath: join(app.getPath('pictures'), `Pixmint-${stamp()}.png`),
       filters: [{ name: 'PNG 图片', extensions: ['png'] }]
-    })
+    }
+    const result = this.settingsStore
+      ? await showSaveDialogRemembering(
+          this.settingsStore,
+          null,
+          options,
+          app.getPath('pictures')
+        )
+      : await dialog.showSaveDialog(options)
     if (result.canceled || !result.filePath) return null
     saveImageBytes(state.imageBytes, result.filePath)
+    if (this.settingsStore) rememberSaveDir(this.settingsStore, result.filePath)
     notify('贴图已保存')
     return result.filePath
   }

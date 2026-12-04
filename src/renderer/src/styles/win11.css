@@ -32,6 +32,8 @@
   --selected-text: #0067c0;
   --segmented-bg: #ededed;
   --segmented-selected: #ffffff;
+  /* 列表行悬停底色：冷调灰，与任务栏/系统色同一族 */
+  --hover-row: #e4e9ef;
 }
 
 :root[data-theme="dark"] {
@@ -59,6 +61,7 @@
   --selected-text: #ffffff;
   --segmented-bg: #2b2b2b;
   --segmented-selected: #3a3a3a;
+  --hover-row: #313a44;
 }
 
 /* Fluent 窗口表面：实底、细边框、轻阴影 */

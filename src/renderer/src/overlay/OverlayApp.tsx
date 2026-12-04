@@ -684,12 +684,20 @@ export function OverlayApp(): JSX.Element {
         | 'gif'
         | 'video'
         | 'copy'
+        | 'clipboard'
         | 'pin'
         | 'save'
         | 'close'
     ) => {
       if (action === 'close') {
         window.snapglass.overlay.cancel()
+        return
+      }
+      // 打开剪贴板历史前先收起截图层和它自己的窗口；历史面板失焦时会自行关闭
+      if (action === 'clipboard') {
+        closeSubmenu()
+        window.snapglass.overlay.cancel()
+        window.snapglass.clipboardHistory.openWindow()
         return
       }
       if (action === 'gif' || action === 'video') {
@@ -882,6 +890,12 @@ export function OverlayApp(): JSX.Element {
                   showToast(t(language ?? 'zh-CN', '超出截图区域~'))
                 }
                 onFontSizeChange={(size) => setOptions({ fontSize: size })}
+                onWidthChange={(value) => {
+                  // 只给当前正在用的工具改线宽，另一个工具的粗细保持原样
+                  const key = options.tool === 'shape' ? 'shape' : 'arrow'
+                  setOptions({ widths: { ...options.widths, [key]: value } })
+                }}
+                onMosaicBrushChange={(value) => setOptions({ mosaicBrushSize: value })}
               />
             </>
           )}

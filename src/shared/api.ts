@@ -38,6 +38,7 @@ import type {
 } from './license'
 import type { UsageFeature, UsageView } from './usage'
 import type { ReferralProgress } from './referral'
+import type { ClipboardPasteResult, ClipboardSnapshot } from './clipboard'
 
 export interface SnapglassApi {
   overlay: {
@@ -91,6 +92,26 @@ export interface SnapglassApi {
   }
   clipboard: {
     writeText(text: string): Promise<void>
+  }
+  clipboardHistory: {
+    /** 读已保存的列表（不触发剪贴板监听） */
+    get(): Promise<ClipboardSnapshot>
+    /** 开始监听并立即同步一次系统剪贴板，返回最新列表 */
+    start(): Promise<ClipboardSnapshot>
+    /** 写回系统剪贴板并让条目排到最前；图片缺少本地副本时返回 image-unavailable */
+    paste(id: string): Promise<ClipboardPasteResult>
+    /** 只复制不改变窗口 */
+    copy(id: string): Promise<void>
+    pin(id: string): Promise<ClipboardSnapshot>
+    remove(id: string): Promise<ClipboardSnapshot>
+    clear(): Promise<ClipboardSnapshot>
+    /** 打开面板（截图工具条等入口调用，主进程已打开时只重新显示） */
+    openWindow(): void
+    /** 关闭面板并停止监听 */
+    close(): void
+    onChanged(callback: (snapshot: ClipboardSnapshot) => void): () => void
+    /** 面板每次重新显示时触发，渲染层据此清空搜索/筛选并重新同步 */
+    onRefresh(callback: () => void): () => void
   }
   recorder: {
     begin(payload: RecorderBeginPayload): Promise<RecorderBeginResult>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Pixmint 小红书封面 v1</title>
+<style>
+  :root {
+    --ink: #0b0d12;
+    --blue: #0285ff;
+    --muted: #58616f;
+    --line: rgba(11, 13, 18, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1440px; overflow: hidden; }
+  body {
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: var(--ink);
+  }
+  #cover {
+    position: relative;
+    width: 1080px;
+    height: 1440px;
+    padding: 64px 76px 56px;
+    background:
+      radial-gradient(1100px 760px at 82% -12%, #d9e8ff 0%, rgba(217, 232, 255, 0) 62%),
+      radial-gradient(900px 680px at 6% 108%, #e6efff 0%, rgba(230, 239, 255, 0) 60%),
+      linear-gradient(180deg, #fcfdff 0%, #f2f7ff 100%);
+    overflow: hidden;
+  }
+  #cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(2, 133, 255, 0.10) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.35), transparent 55%);
+    pointer-events: none;
+  }
+
+  .brand { position: relative; display: flex; align-items: center; gap: 14px; z-index: 2; }
+  .brand img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 6px 18px rgba(11,13,18,0.14); }
+  .brand .name { font-size: 30px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand .sub { font-size: 15px; color: var(--muted); letter-spacing: 1px; margin-top: 3px; }
+  .os {
+    position: absolute; right: 0; top: 4px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.78);
+    border: 1px solid var(--line);
+    font-size: 15px; color: var(--muted);
+    backdrop-filter: blur(8px);
+  }
+  .os i { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); display: inline-block; }
+
+  h1 {
+    position: relative; z-index: 2;
+    margin-top: 46px;
+    font-size: 88px;
+    line-height: 1.16;
+    font-weight: 900;
+    letter-spacing: -1px;
+  }
+  h1 em { font-style: normal; color: var(--blue); }
+  .lede {
+    position: relative; z-index: 2;
+    margin-top: 26px;
+    font-size: 27px;
+    line-height: 1.62;
+    color: #3b4453;
+    max-width: 880px;
+  }
+
+  .chips { position: relative; z-index: 2; display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  .chip {
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 19px; color: #17427a;
+    background: rgba(255,255,255,0.86);
+    border: 1px solid rgba(2,133,255,0.22);
+    box-shadow: 0 4px 14px rgba(2,133,255,0.08);
+  }
+
+  .shot {
+    position: relative; z-index: 2;
+    margin-top: 40px;
+    width: 928px; height: 600px;
+    border-radius: 22px;
+    background: #fff;
+    border: 1px solid rgba(11,13,18,0.10);
+    box-shadow: 0 26px 60px rgba(16, 37, 74, 0.18), 0 6px 18px rgba(16, 37, 74, 0.10);
+    overflow: hidden;
+  }
+  .shot img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%;
+    transform: scale(1.18); transform-origin: 50% 68%;
+    display: block;
+  }
+  .shot .tag {
+    position: absolute; left: 20px; bottom: 20px;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 15px; border-radius: 10px;
+    background: rgba(11,13,18,0.86);
+    color: #fff; font-size: 17px; font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .shot .tag b { color: #7cc4ff; font-weight: 800; }
+
+  .float {
+    position: absolute; right: 22px; top: 22px; z-index: 3;
+    padding: 12px 18px; border-radius: 12px;
+    background: #0b0d12; color: #fff;
+    font-size: 17px; font-weight: 700;
+    box-shadow: 0 14px 30px rgba(11,13,18,0.30);
+  }
+  .float span { color: #7cc4ff; }
+
+  .foot {
+    position: relative; z-index: 2;
+    margin-top: 34px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 18px; color: var(--muted);
+  }
+  .foot .left { display: flex; align-items: center; gap: 10px; }
+  .foot .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  .foot b { color: var(--ink); font-weight: 700; }
+</style>
+</head>
+<body>
+  <section id="cover">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div>
+        <div class="name">Pixmint</div>
+        <div class="sub">WINDOWS 截图工具</div>
+      </div>
+      <div class="os"><i></i>Windows 10 / 11</div>
+    </div>
+
+    <h1>截图之后，<br /><em>顺手把事做完。</em></h1>
+
+    <p class="lede">
+      一个 F1，把截图、标注、钉图、取字、翻译、录屏收进同一个动作里。
+      不用再截完一张图，跑去开三个软件。
+    </p>
+
+    <div class="chips">
+      <div class="chip">F1 即取即用</div>
+      <div class="chip">本地 OCR，截图不上传</div>
+      <div class="chip">无账号</div>
+      <div class="chip">常驻托盘</div>
+    </div>
+
+    <div class="shot">
+      <img src="../../capture/shots/01-selection.png" alt="Pixmint 截图选区" />
+      <div class="tag"><b>F1</b> 框选 → 工具栏就在手边</div>
+      <div class="float">从按键到出图 <span>0.3 秒</span></div>
+    </div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>截图 · 标注 · 钉图 · OCR · 录屏</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { JSX, PointerEvent as ReactPointerEvent } from 'react'
+import type { JSX } from 'react'
 import type { ArrowMode, LineStyle, Tool } from '@shared/types'
 import { t, type Language } from '@shared/i18n'
 import { Icon } from '../components/Icon'
@@ -7,8 +7,6 @@ import { drawArrowHead, strokePathStyled } from './annotation/draw'
 import {
   FONT_CHOICES,
   LINE_STYLES,
-  MOSAIC_BRUSH_MAX,
-  MOSAIC_BRUSH_MIN,
   MOSAIC_DENSITY_MAX,
   MOSAIC_DENSITY_MIN,
   PALETTE,
@@ -29,6 +27,7 @@ interface Props {
       | 'gif'
       | 'video'
       | 'copy'
+      | 'clipboard'
       | 'pin'
       | 'save'
       | 'close'
@@ -352,33 +351,6 @@ function FontPicker({
   )
 }
 
-function WidthDot({
-  value,
-  color,
-  onChange,
-  title
-}: {
-  value: number
-  color: string
-  title: string
-  onChange(value: number): void
-}): JSX.Element {
-  const size = 5 + value * 1.5
-  return (
-    <button
-      className="ss-lead"
-      title={title}
-      onWheel={(event) => {
-        event.preventDefault()
-        const direction = event.deltaY < 0 ? 0.5 : -0.5
-        onChange(Math.max(1, Math.min(10, value + direction)))
-      }}
-    >
-      <i style={{ width: size, height: size, background: color }} />
-    </button>
-  )
-}
-
 function ColorPalette({
   color,
   onChange
@@ -448,32 +420,6 @@ export function Toolbar({
 }: Props): JSX.Element {
   const tr = (zh: string, vars?: Record<string, string | number>): string =>
     t(language, zh, vars)
-  const widthKey = options.tool === 'shape' ? 'shape' : options.tool === 'arrow' ? 'arrow' : 'pen'
-  const setBrushSize = (value: number): void => {
-    setOptions({
-      mosaicBrushSize: Math.max(MOSAIC_BRUSH_MIN, Math.min(MOSAIC_BRUSH_MAX, Math.round(value)))
-    })
-  }
-  const startBrushDrag = (event: ReactPointerEvent<HTMLSpanElement>): void => {
-    event.preventDefault()
-    event.stopPropagation()
-    const startX = event.clientX
-    const startSize = options.mosaicBrushSize
-    const onMove = (moveEvent: PointerEvent): void => {
-      setBrushSize(startSize + (moveEvent.clientX - startX) * 0.6)
-    }
-    const onUp = (): void => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onUp)
-    }
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp, { once: true })
-  }
-  const mosaicDotSize =
-    8 +
-    ((options.mosaicBrushSize - MOSAIC_BRUSH_MIN) /
-      (MOSAIC_BRUSH_MAX - MOSAIC_BRUSH_MIN)) *
-      10
   return (
     <div className={`tooldock glass-2${submenuOpen ? ' submenu-open' : ''}`}>
       <div className="row1">
@@ -586,6 +532,15 @@ export function Toolbar({
             </button>
             <button
               className="act"
+              data-action="clipboard"
+              title={tr('剪贴板历史')}
+              aria-label={tr('剪贴板历史')}
+              onClick={() => onAction('clipboard')}
+            >
+              <Icon name="clipboard" size={16} />
+            </button>
+            <button
+              className="act"
               data-action="copy"
               title={tr('复制')}
               aria-label={tr('复制')}
@@ -609,16 +564,6 @@ export function Toolbar({
           >
             <SpotlightIcon />
           </button>
-        )}
-        {(options.tool === 'shape' || options.tool === 'arrow') && (
-          <WidthDot
-            value={options.widths[widthKey]}
-            color={options.color}
-            title={tr('滚轮调节粗细')}
-            onChange={(value) =>
-              setOptions({ widths: { ...options.widths, [widthKey]: value } })
-            }
-          />
         )}
 
         {options.tool === 'shape' && (
@@ -685,28 +630,6 @@ export function Toolbar({
 
         {options.tool === 'mosaic' && (
           <>
-            <div
-              className="mosaic-brush-control"
-              title={tr('马赛克画笔大小：拖动圆点或滑杆调节')}
-            >
-              <span
-                className="mosaic-brush-dot"
-                title={tr('拖动调整画笔大小')}
-                onPointerDown={startBrushDrag}
-                onWheel={(event) => {
-                  event.preventDefault()
-                  setBrushSize(options.mosaicBrushSize + (event.deltaY < 0 ? 2 : -2))
-                }}
-              >
-                <i
-                  style={{
-                    width: mosaicDotSize,
-                    height: mosaicDotSize
-                  }}
-                />
-              </span>
-            </div>
-            <span className="div" />
             <div className="seg">
               <button
                 className={`ss-cell${options.mosaicMode === 'brush' ? ' on' : ''}`}

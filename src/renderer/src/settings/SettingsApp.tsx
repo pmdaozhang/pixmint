@@ -163,6 +163,61 @@ export function SettingsApp(): JSX.Element {
               }}
             />
           </div>
+          <div className="row">
+            <div className="row-label">
+              <strong>{tr('剪贴板历史')}</strong>
+              <span>{tr('开启后从托盘或快捷键打开，保留最近的复制内容')}</span>
+            </div>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={settings.clipboardHistoryEnabled}
+                onChange={(event) => void update({ clipboardHistoryEnabled: event.target.checked })}
+              />
+              <span />
+            </label>
+          </div>
+          {settings.clipboardHistoryEnabled && (
+            <>
+              <div className="row">
+                <div className="row-label">
+                  <strong>{tr('打开剪贴板历史')}</strong>
+                  <span>{tr('点击输入框后直接按下组合键')}</span>
+                </div>
+                <input
+                  className="shortcut-input"
+                  readOnly
+                  value={settings.clipboardShortcut}
+                  onKeyDown={(event) => {
+                    event.preventDefault()
+                    if (event.key === 'Escape') {
+                      event.currentTarget.blur()
+                      return
+                    }
+                    const shortcut = shortcutFromEvent(event)
+                    if (shortcut) void update({ clipboardShortcut: shortcut })
+                  }}
+                />
+              </div>
+              <div className="row">
+                <div className="row-label">
+                  <strong>{tr('最多保留条数')}</strong>
+                  <span>{tr('超出后自动删除最旧的未置顶记录')}</span>
+                </div>
+                <select
+                  className="select"
+                  value={settings.clipboardLimit}
+                  onChange={(event) => void update({ clipboardLimit: Number(event.target.value) })}
+                >
+                  {[50, 100, 200, 500, 1000].map((value) => (
+                    <option key={value} value={value}>
+                      {value}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
         </section>
 
         <section className="card">

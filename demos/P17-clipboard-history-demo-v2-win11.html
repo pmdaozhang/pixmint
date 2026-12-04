@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixmint · 剪贴板历史 · Windows 11 皮肤 Demo v2</title>
+
+<style>
+  /* Pixmint Windows 11 皮肤：数值取自 src/renderer/src/styles/win11.css 与 tokens.css */
+  :root, :root[data-theme="light"] {
+    --bg: #f3f3f3; --bg-2: #ffffff; --bg-3: #f0f0f0;
+    --text: #1a1a1a; --text-2: #5c5c5c; --text-3: #8a8a8a;
+    --border: #e5e5e5; --border-strong: #d6d6d6;
+    --shadow: 0 12px 32px rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.08);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.08);
+    --pop-bg: #ffffff;
+    --accent: #0067c0; --accent-hover: #005a9e; --accent-soft: #e6f0fa;
+    --primary-bg: #0067c0; --primary-text: #fff;
+    --selected-bg: #e6f0fa; --selected-text: #0067c0;
+    --segmented-bg: #ededed; --segmented-selected: #ffffff;
+    --danger: #d70015; --success: #248a3d;
+    /* 悬浮底色候选：A 中性灰 / B 冷调灰 / C 淡蓝调（跟选中色同一族） */
+    --hover-a: #e6e6e6; --hover-b: #e4e9ef; --hover-c: #edf3fb;
+    --hover-row: var(--hover-b);
+    --radius-xl: 12px; --radius-lg: 8px; --radius-full: 999px;
+    --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --mono: "Cascadia Code", Consolas, monospace;
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #202020; --bg-2: #2b2b2b; --bg-3: #323232;
+    --text: #fff; --text-2: #c5c5c5; --text-3: #8a8a8a;
+    --border: #3a3a3a; --border-strong: #4a4a4a;
+    --shadow: 0 12px 32px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.3);
+    --pop-bg: #2b2b2b;
+    --accent: #4cc2ff; --accent-hover: #6fd0ff; --accent-soft: #1f3a52;
+    --primary-bg: #0067c0; --primary-text: #fff;
+    --selected-bg: #1f3a52; --selected-text: #fff;
+    --segmented-bg: #2b2b2b; --segmented-selected: #3a3a3a;
+    --danger: #ff453a; --success: #30d158;
+    --hover-a: #333333; --hover-b: #313a44; --hover-c: #22313f;
+    --hover-row: var(--hover-b);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: var(--font); font-size: 13px; color: var(--text); background: var(--bg); overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; border-radius: 6px; }
+  .ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 模拟桌面：纯色，不再用玻璃渐变 */
+  .desk-bg { position: fixed; inset: 0; z-index: -1; background: linear-gradient(160deg, #dbe7f5, #c9d6ea 60%, #b8c7de); }
+  :root[data-theme="dark"] .desk-bg { background: linear-gradient(160deg, #1b2431, #141a24 60%, #0f131a); }
+
+  .frame { position: absolute; inset: 0; display: grid; place-items: center; padding: 32px; }
+  /* 剪贴板面板：实底 Fluent 窗口，Win11 圆角，无毛玻璃 */
+  .panel {
+    position: relative; width: 420px; height: 600px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow);
+  }
+  .p-head { display: flex; align-items: center; padding: 10px 8px 0 16px; }
+  .p-close { width: 40px; height: 30px; display: grid; place-items: center; color: var(--text-2); border-radius: 4px; margin-left: 6px; }
+  .p-close .ic { width: 15px; height: 15px; }
+  .p-close:hover { background: #c42b1c; color: #fff; }
+  .p-head .p-title { font-size: 14px; font-weight: 600; }
+  .p-head .p-title small { font-weight: 400; color: var(--text-3); font-size: 11.5px; margin-left: 6px; }
+  .p-head .spacer { flex: 1; }
+
+.p-tools { display: flex; gap: 8px; align-items: center; padding: 8px 10px 10px; position: relative; }
+.p-search { position: relative; flex: 1; }
+.p-search .ic { position: absolute; left: 13px; top: 11px; width: 14px; height: 14px; color: var(--text-3); pointer-events: none; }
+.p-search input { width: 100%; height: 36px; padding: 0 14px 0 36px; font-size: 13px; color: var(--text); border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-2); outline: none; }
+.p-search input:hover { border-color: #b8b8b8; }
+.p-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.p-search input::placeholder { color: var(--text-3); }
+.filter-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 12px; font-size: 12.5px; color: var(--text-2); border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-2); }
+.filter-btn:hover { background: var(--bg-3); color: var(--text); border-color: #b8b8b8; }
+.filter-drop { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+.filter-btn .chev { width: 12px; height: 12px; opacity: .55; transition: transform .15s ease-out; }
+.filter-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.filter-btn .ic { width: 15px; height: 15px; }
+.filter-btn[aria-expanded="true"], .filter-btn.active { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.filter-btn.active .ic { fill: currentColor; fill-opacity: .18; }
+.filter-pop { position: absolute; right: 10px; top: 52px; width: 224px; padding: 10px; background: var(--pop-bg); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); display: none; z-index: 20; }
+.filter-pop.show { display: block; }
+.fp-title { font-size: 11px; color: var(--text-3); padding: 2px 6px 6px; }
+.fp-group { display: grid; gap: 2px; }
+.fp-group button { display: flex; align-items: center; padding: 8px 10px; font-size: 12.5px; color: var(--text); border-radius: 8px; text-align: left; }
+.fp-group button b { margin-left: auto; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.fp-group button:hover { background: var(--bg-3); }
+.fp-group button.on { color: var(--accent); }
+.fp-group button.on b { color: var(--accent); }
+.fp-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; font-size: 12.5px; border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; cursor: pointer; }
+.fp-check:hover { background: var(--bg-3); }
+.fp-check input { accent-color: var(--accent); }
+.fp-check b { margin-left: auto; font-weight: 400; color: var(--text-3); }
+.link-btn { font-size: 12px; color: var(--text-3); padding: 4px 6px; border-radius: 4px; }
+.link-btn:hover { color: #c42b1c; background: var(--bg-3); }
+.empty { padding: 48px 16px; text-align: center; color: var(--text-3); font-size: 12.5px; }
+.empty strong { display: block; color: var(--text-2); font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.p-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 8px 8px; display: flex; flex-direction: column; }
+  .p-list::-webkit-scrollbar { width: 10px; }
+  .p-list::-webkit-scrollbar-thumb { background: #c4c4c4; border-radius: 999px; border: 2px solid var(--bg); }
+  :root[data-theme="dark"] .p-list::-webkit-scrollbar-thumb { background: #555; }
+
+.item { position: relative; display: flex; align-items: flex-start; gap: 11px; padding: 9px 10px; border-radius: 6px; cursor: pointer; }
+.p-list { gap: 2px; }
+.item:hover { background: var(--hover-row); }
+.item.active { background: var(--selected-bg); }
+.item.active .meta .preview, .item.active .meta .sub { color: var(--selected-text); }
+.item.active .item-actions { background: var(--selected-bg); }
+.item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.thumb { flex: none; width: 54px; height: 36px; border-radius: 4px; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--border); background: var(--bg-3); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  
+.meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; justify-content: center; min-height: 36px; padding-right: 4px; }
+  .meta .line { display: flex; align-items: center; gap: 6px; }
+.meta .preview { font-size: 12px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; color: var(--text); }
+.meta .preview.mono { font-family: var(--mono); font-size: 11.5px; }
+.meta .sub { font-size: 10.5px; margin-top: 2px; color: var(--text-3); display: flex; align-items: center; gap: 4px; }
+  .meta .sub .pin-flag { width: 10px; height: 10px; margin-right: 2px; }
+  /* 类型改用小号纯文字，不再用彩色胶囊 */
+  .type { font-size: 11px; color: var(--text-3); }
+.pin-flag { color: var(--accent); flex: none; }
+
+  /* 行动作条：与列表行同高的文字按钮，贴在行右侧，像 Win11 命令栏 */
+  .item-actions {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    display: flex; gap: 1px; align-items: center; padding: 1px;
+    border-radius: 6px; background: var(--hover-row);
+    opacity: 0; pointer-events: none; transition: opacity 120ms ease-out;
+  }
+  .item:hover .item-actions, .item:focus-within .item-actions { opacity: 1; pointer-events: auto; }
+  .item-actions .q {
+    display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0;
+    font-size: 12px; color: var(--text-2); border-radius: 4px;
+    transition: background 100ms ease-out, color 100ms ease-out;
+  }
+  .item-actions .q .ic { width: 14px; height: 14px; }
+.item-actions .q:hover, .item.active .item-actions .q:hover { background: rgba(0, 0, 0, .08); }
+:root[data-theme="dark"] .item-actions .q:hover, :root[data-theme="dark"] .item.active .item-actions .q:hover { background: rgba(255, 255, 255, .14); }
+  .item-actions .q.on { color: var(--accent); }
+    .item-actions .q:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .item-actions .q.danger:hover { background: #fde7e9; color: #c42b1c; }
+  :root[data-theme="dark"] .item-actions .q.danger:hover { background: #442726; color: #ff99a4; }
+  @media (prefers-reduced-motion: reduce) { .item-actions, .item .meta, .item-actions .q { transition: none; } }
+  .empty { padding: 40px 12px; text-align: center; color: var(--text-3); font-size: 12px; }
+
+  .p-foot { display: flex; align-items: center; justify-content: flex-end; padding: 6px 12px 10px; }
+  .btn { height: 28px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--border-strong); background: var(--bg-2); font-size: 12px; }
+  .btn:hover { background: var(--bg-3); }
+  .btn.primary { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text); font-weight: 600; }
+  .btn.primary:hover { background: var(--accent-hover); }
+
+
+  .toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 7px 14px; border-radius: 4px; background: var(--text); color: var(--bg); font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 90; }
+  .toast.show { opacity: 1; }
+  .demo-note { position: absolute; left: 20px; bottom: 4px; font-size: 11px; color: var(--text-3); z-index: 70; }
+  .note-row { display: flex; align-items: center; gap: 8px; }
+</style>
+</head>
+
+<body data-theme-switch>
+  <div class="desk-bg"></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="lc-style" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </defs>
+    <symbol id="i-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></g></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></g></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></g></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></g></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></g></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></g></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></g></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></symbol>
+    <symbol id="i-clipboard-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 11h8M8 15h6"/></g></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></g></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="1"/></g></symbol>
+  </svg>
+    <div class="frame">
+  <div class="panel" id="panel">
+    <div class="p-head">
+      <div class="p-title">剪贴板历史<small id="totalCount">共 12 条</small></div>
+      <div class="spacer"></div>
+      <button class="p-close" id="panelClose" title="关闭（Esc）" aria-label="关闭"><svg class="ic"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="p-tools">
+      <div class="p-search">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input id="search" placeholder="搜索剪贴板内容">
+      </div>
+        <button class="filter-btn" id="filterBtn" aria-haspopup="dialog" aria-expanded="false" title="筛选">
+        <svg class="ic"><use href="#i-filter"/></svg>
+        <span id="filterLabel">全部</span><svg class="chev"><use href="#i-chevron"/></svg>
+      </button>
+      <div class="filter-pop" id="filterPop" role="dialog" aria-label="筛选">
+        <div class="fp-title">类型</div>
+        <div class="fp-group" id="fpTypes">
+          <button class="on" data-t="all">全部 <b data-n="all">12</b></button>
+          <button data-t="text">文字 <b data-n="text">6</b></button>
+          <button data-t="image">图片 <b data-n="image">3</b></button>
+          <button data-t="link">链接 <b data-n="link">2</b></button>
+          <button data-t="file">文件 <b data-n="file">1</b></button>
+        </div>
+        <label class="fp-check"><input type="checkbox" id="onlyPinned"> 只看置顶 <b data-n="pinned">2</b></label>
+      </div>
+    </div>
+
+    <div class="p-list" id="list"></div>
+
+    <div class="p-foot">
+      <button class="link-btn" id="clearBtn">清空记录</button>
+    </div>
+  </div>
+
+      <div class="toast" id="toast">已粘贴</div>
+    </div>
+<script>
+  // ====== 假数据 ======
+  // 模拟三张真实比例的画面：宽屏截图、正方形贴图、竖屏手机截图
+  const SCREEN = (w, h, a, b, kind) => {
+    const pad = Math.round(w * 0.05)
+    const card = (x, y, cw, ch, r) => `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="${r}" fill="rgba(255,255,255,.82)"/>`
+    const lines = (x, y, n, lw) => Array.from({ length: n }, (_, i) =>
+      `<rect x="${x}" y="${y + i * 13}" width="${lw * (0.55 + ((i * 37) % 45) / 100)}" height="5" rx="2.5" fill="rgba(30,40,70,.22)"/>`).join('')
+    let inner = ''
+    if (kind === 'wide') {
+      inner = card(pad, pad, w * 0.2, h - pad * 2, 8) + card(w * 0.24, pad, w * 0.72, h * 0.16, 8) +
+        card(w * 0.24, h * 0.24, w * 0.46, h * 0.4, 8) + card(w * 0.72, h * 0.24, w * 0.24, h * 0.4, 8) +
+        `<rect x="${w * 0.28}" y="${h * 0.3}" width="${w * 0.32}" height="${h * 0.1}" rx="6" fill="${a}"/>` +
+        lines(w * 0.28, h * 0.46, 5, w * 0.34) + card(w * 0.24, h * 0.68, w * 0.72, h * 0.26, 8)
+    } else if (kind === 'square') {
+      inner = `<circle cx="${w * 0.5}" cy="${h * 0.4}" r="${w * 0.18}" fill="rgba(255,255,255,.7)"/>` +
+        `<rect x="${w * 0.3}" y="${h * 0.66}" width="${w * 0.4}" height="${h * 0.07}" rx="6" fill="rgba(255,255,255,.85)"/>`
+    } else {
+      const bw = w * 0.22, gap = w * 0.04, start = w * 0.09
+      inner = Array.from({ length: 4 }, (_, i) =>
+        `<rect x="${start + i * (bw + gap)}" y="${h * 0.12}" width="${bw}" height="${h * 0.1}" rx="7" fill="rgba(255,255,255,.8)"/>`).join('') +
+        card(w * 0.06, h * 0.28, w * 0.88, h * 0.3, 10) + lines(w * 0.1, h * 0.32, 6, w * 0.6) +
+        card(w * 0.06, h * 0.62, w * 0.42, h * 0.12, 10) + card(w * 0.52, h * 0.62, w * 0.42, h * 0.12, 10)
+    }
+    return `data:image/svg+xml;utf8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>${inner}</svg>`)}`
+  }
+
+  const items = [
+    { id: 1, type: 'text', text: '感谢您的确认，合同附件已在此邮件中，麻烦查收后回复。', src: 'Outlook', time: '刚刚', pinned: true },
+    { id: 2, type: 'link', text: 'https://hugproducthub.top/pixmint/download?ref=xhs', src: 'Chrome', time: '刚刚', pinned: true },
+    { id: 3, type: 'image', img: SCREEN(320, 196, '#5ac8fa', '#0a84ff', 'wide'), size: '1240 × 760 · 386 KB', src: 'Pixmint 截图', time: '5 分钟前' },
+    { id: 4, type: 'text', text: 'SELECT id, name, created_at FROM users WHERE status = \'active\' ORDER BY id DESC LIMIT 20;', src: 'VS Code', time: '12 分钟前', mono: true },
+    { id: 5, type: 'image', img: SCREEN(200, 200, '#ffb36b', '#ff5d8f', 'square'), size: '680 × 680 · 142 KB', src: 'Pixmint 截图', time: '26 分钟前' },
+    { id: 6, type: 'text', text: '周五下午三点，3 楼小会议室，产品评审。需要的同学请提前看完 PRD。', src: '微信', time: '1 小时前' },
+    { id: 7, type: 'file', text: ['2026-Q4 预算表.xlsx', '报价单_v3.pdf'], src: '资源管理器', time: '2 小时前' },
+    { id: 8, type: 'link', text: 'https://github.com/anthropics/claude-code/issues/12345', src: '浏览器', time: '3 小时前' },
+    { id: 9, type: 'text', text: '王总您好，我是卢克文工作室的小张，想约您下周聊聊合作。', src: '飞书', time: '昨天' },
+    { id: 10, type: 'image', img: SCREEN(120, 260, '#7cf0d2', '#00c2a8', 'tall'), size: '512 × 1108 · 88 KB', src: '微信截图', time: '昨天' },
+    { id: 11, type: 'text', text: 'E = mc²', src: '记事本', time: '昨天', mono: true },
+    { id: 12, type: 'text', text: 'pnpm build && node scripts\\review\\release-gate.mjs --project .', src: 'Windows Terminal', time: '昨天', mono: true }
+  ]
+
+  const TYPE_LABEL = { text: '文字', image: '图片', link: '链接', file: '文件' }
+  const SRC_ICON = { file: 'i-file', image: 'i-image' }
+
+  const $ = (s) => document.querySelector(s)
+  const body = document.body
+  const list = $('#list')
+  const panel = $('#panel')
+  const toastEl = $('#toast')
+  let filter = 'all'
+  let onlyPinned = false
+  let query = ''
+  let active = 0
+
+  const showToast = (m) => {
+    toastEl.textContent = m
+    toastEl.classList.add('show')
+    clearTimeout(showToast.t)
+    showToast.t = setTimeout(() => toastEl.classList.remove('show'), 1400)
+  }
+
+  function visible() {
+    return items.filter((it) => {
+      const okTab = (filter === 'all' || it.type === filter) && (!onlyPinned || it.pinned)
+      const text = Array.isArray(it.text) ? it.text.join(' ') : it.text || ''
+      const okQ = !query || text.toLowerCase().includes(query) || (it.src || '').toLowerCase().includes(query)
+      return okTab && okQ
+    })
+  }
+
+  function counts() {
+    const c = { all: items.length, pinned: items.filter((i) => i.pinned).length }
+    ;['text', 'image', 'link', 'file'].forEach((t) => (c[t] = items.filter((i) => i.type === t).length))
+    return c
+  }
+
+  function render() {
+    const rows = visible()
+    active = Math.min(active, Math.max(rows.length - 1, 0))
+    const c = counts()
+    document.querySelectorAll('[data-n]').forEach((el) => (el.textContent = c[el.dataset.n]))
+    $('#totalCount').textContent = `共 ${items.length} 条`
+
+    if (!rows.length) {
+      list.innerHTML = `<div class="empty"><strong>没有匹配的内容</strong>换个关键词，或把筛选放宽一点</div>`
+      return
+    }
+    list.innerHTML = rows.map((it, i) => {
+      const preview = Array.isArray(it.text) ? it.text.join('，') : it.text || `图片 ${it.size || ''}`
+      // 只有图片条目带缩略图；文字、链接、文件只显示正文
+      const thumb = it.type === 'image' ? `<div class="thumb"><img src="${it.img}" alt=""></div>` : ''
+      const actions = [
+        { act: 'pin', label: it.pinned ? '取消置顶' : '置顶', icon: 'i-pin', on: it.pinned },
+        { act: 'copy', label: '仅复制', icon: 'i-copy' },
+        { act: 'del', label: '删除', icon: 'i-trash', danger: true }
+      ]
+      const buttons = actions.map((a) =>
+        `<button class="q${a.on ? ' on' : ''}${a.danger ? ' danger' : ''}" data-act="${a.act}" title="${a.label}" aria-label="${a.label}"><svg class="ic"><use href="#${a.icon}"/></svg></button>`
+      ).join('')
+      return `
+      <div class="item${thumb ? ' has-thumb' : ''} ${i === active ? 'active' : ''}" data-id="${it.id}" role="option">
+        ${thumb}
+        <div class="meta">
+          <div class="preview ${it.mono ? 'mono' : ''}">${preview.replace(/</g, '&lt;')}</div>
+          <div class="sub">${it.pinned ? '<svg class="ic pin-flag" aria-label="已置顶"><use href="#i-pin"/></svg>' : ''}<span>${it.src}</span><span>·</span><span>${it.time}</span><span>·</span><span>${TYPE_LABEL[it.type]}</span></div>
+        </div>
+        <div class="item-actions">${buttons}</div>
+      </div>`
+    }).join('')
+  }
+
+  function paste(it) {
+    const value = Array.isArray(it.text) ? it.text.join('，') : it.text || `[图片 ${it.size || ''}]`
+    showToast(`已粘贴：${value.slice(0, 18)}${value.length > 18 ? '…' : ''}`)
+  }
+
+  function openPanel() {
+    $('#search').value = ''
+    query = ''
+    active = 0
+    render()
+    $('#search').focus()
+  }
+  // 关掉面板就是清空搜索回到全部
+  function closePanel() { openPanel() }
+
+  // ====== 事件 ======
+  $('#panelClose').addEventListener('click', closePanel)
+
+  const FILTER_LABEL = { all: '全部', text: '文字', image: '图片', link: '链接', file: '文件' }
+  const syncFilter = () => {
+    $('#filterLabel').textContent = FILTER_LABEL[filter] + (onlyPinned ? ' · 置顶' : '')
+    $('#filterBtn').classList.toggle('active', filter !== 'all' || onlyPinned)
+    $('#fpTypes').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.t === filter))
+  }
+  const closeFilter = () => {
+    $('#filterPop').classList.remove('show')
+    $('#filterBtn').setAttribute('aria-expanded', 'false')
+  }
+  $('#filterBtn').addEventListener('click', (e) => {
+    e.stopPropagation()
+    const open = !$('#filterPop').classList.contains('show')
+    $('#filterPop').classList.toggle('show', open)
+    $('#filterBtn').setAttribute('aria-expanded', String(open))
+  })
+  $('#fpTypes').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    filter = b.dataset.t; active = 0; syncFilter(); render(); closeFilter()
+  })
+  $('#onlyPinned').addEventListener('change', (e) => {
+    onlyPinned = e.target.checked; active = 0; syncFilter(); render()
+  })
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.filter-pop') && !e.target.closest('#filterBtn')) closeFilter()
+  })
+  $('#search').addEventListener('input', (e) => { query = e.target.value.trim().toLowerCase(); active = 0; render() })
+  $('#clearBtn').addEventListener('click', () => {
+    for (let i = items.length - 1; i >= 0; i--) if (!items[i].pinned) items.splice(i, 1)
+    active = 0; render(); showToast('已清空，置顶的 2 条保留')
+  })
+
+  list.addEventListener('click', (e) => {
+    const itemEl = e.target.closest('.item'); if (!itemEl) return
+    const it = items.find((x) => x.id === Number(itemEl.dataset.id))
+    const actBtn = e.target.closest('[data-act]')
+    if (actBtn) {
+      const act = actBtn.dataset.act
+      if (act === 'pin') { it.pinned = !it.pinned; render(); showToast(it.pinned ? '已置顶' : '已取消置顶') }
+      if (act === 'copy') { showToast('已复制到剪贴板'); }
+      if (act === 'del') { items.splice(items.indexOf(it), 1); render(); showToast('已删除') }
+      return
+    }
+    paste(it)
+  })
+  list.addEventListener('dblclick', (e) => {
+    if (e.target.closest('[data-act]') || !e.target.closest('.item')) return
+    showToast('已复制到剪贴板（不关闭面板）')
+  })
+
+
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement !== $('#search')) {
+      if (e.altKey && (e.key === 'c' || e.key === 'C')) { e.preventDefault(); openPanel() }
+      return
+    }
+    const rows = visible()
+    if (e.key === 'Escape') { closePanel() }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, rows.length - 1); render(); list.children[active]?.scrollIntoView({ block: 'nearest' }) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); render(); list.children[active]?.scrollIntoView({ block: 'nearest' }) }
+    else if (e.key === 'Enter') { e.preventDefault(); if (rows[active]) paste(rows[active]) }
+    else if (e.key === 'Delete' && rows[active]) { items.splice(items.indexOf(rows[active]), 1); render(); showToast('已删除') }
+  })
+
+
+  // 时钟
+
+    render()
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Pixmint 小红书图文 v2 · 一图一功能</title>
+<style>
+  :root {
+    --ink: #0b0d12;
+    --blue: #0285ff;
+    --muted: #58616f;
+    --line: rgba(11, 13, 18, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; }
+  body {
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: var(--ink);
+  }
+
+  .poster {
+    position: relative;
+    width: 1080px;
+    height: 1440px;
+    padding: 62px 76px 54px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(1100px 760px at 84% -14%, #d9e8ff 0%, rgba(217, 232, 255, 0) 60%),
+      radial-gradient(900px 680px at 4% 108%, #e6efff 0%, rgba(230, 239, 255, 0) 58%),
+      linear-gradient(180deg, #fcfdff 0%, #f2f7ff 100%);
+  }
+  .poster::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(2, 133, 255, 0.10) 1px, transparent 1px);
+    background-size: 34px 34px;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.32), transparent 52%);
+    pointer-events: none;
+  }
+  .poster > * { position: relative; z-index: 2; }
+
+  /* 顶部品牌行 */
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .brand img { width: 46px; height: 46px; border-radius: 12px; box-shadow: 0 6px 16px rgba(11,13,18,0.14); }
+  .brand .name { font-size: 25px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand .sub { font-size: 13px; color: var(--muted); letter-spacing: 1.1px; margin-top: 2px; }
+  .index {
+    position: absolute; right: 76px; top: 66px;
+    font-size: 16px; letter-spacing: 2px; color: #8a93a3; font-weight: 600;
+  }
+  .index b { color: var(--blue); font-weight: 800; }
+
+  /* 标题区 */
+  h1 {
+    margin-top: 40px;
+    font-size: 76px;
+    line-height: 1.18;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+  h1 em { font-style: normal; color: var(--blue); }
+  .lede {
+    margin-top: 20px;
+    font-size: 25px;
+    line-height: 1.6;
+    color: #3b4453;
+    max-width: 900px;
+  }
+
+  /* 媒体区：完整显示，不裁切 */
+  .media {
+    align-self: center;
+    flex: 0 0 auto;
+    margin: auto 0;
+    padding: 16px;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    box-shadow: 0 22px 54px rgba(16, 37, 74, 0.13), 0 4px 14px rgba(16, 37, 74, 0.06);
+  }
+  .media img {
+    display: block;
+    width: 896px;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(11,13,18,0.06);
+  }
+
+  /* 底部 */
+  .foot {
+    margin-top: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .foot .left { display: flex; align-items: center; gap: 9px; }
+  .foot .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  .foot b { color: var(--ink); font-weight: 700; }
+</style>
+</head>
+<body>
+
+  <!-- 01 F1 截图 -->
+  <section class="poster" id="p1">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div><div class="name">Pixmint</div><div class="sub">WINDOWS 截图工具</div></div>
+    </div>
+    <div class="index"><b>01</b> / 06</div>
+
+    <h1>按一下 F1，<br /><em>截图就完成了。</em></h1>
+    <p class="lede">不用先找窗口，也不用切回别的软件。覆盖层直接框选，工具条就在选区下面。</p>
+
+    <div class="media"><img src="../../capture/shots/01-selection.png" alt="F1 截图选区" /></div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>F1 全局唤起</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+
+  <!-- 02 标注 -->
+  <section class="poster" id="p2">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div><div class="name">Pixmint</div><div class="sub">WINDOWS 截图工具</div></div>
+    </div>
+    <div class="index"><b>02</b> / 06</div>
+
+    <h1>截完直接标，<br /><em>不用再开编辑器。</em></h1>
+    <p class="lede">矩形、箭头、画笔、文字、马赛克、序号，都在截完的那一刻，不用把图拖去第二个软件。</p>
+
+    <div class="media"><img src="../../capture/shots/03-arrow.png" alt="截图标注" /></div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>标注不换软件</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+
+  <!-- 03 钉图 -->
+  <section class="poster" id="p3">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div><div class="name">Pixmint</div><div class="sub">WINDOWS 截图工具</div></div>
+    </div>
+    <div class="index"><b>03</b> / 06</div>
+
+    <h1>把参考图，<br /><em>钉在屏幕最上层。</em></h1>
+    <p class="lede">写稿、临摹、对数据的时候，图一直浮在窗口上面。拖动、滚轮缩放、右键调透明度，还能开鼠标穿透。</p>
+
+    <div class="media"><img src="../../capture/shots/05-pin.png" alt="钉图" /></div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>钉图常驻最上层</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+
+  <!-- 04 OCR -->
+  <section class="poster" id="p4">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div><div class="name">Pixmint</div><div class="sub">WINDOWS 截图工具</div></div>
+    </div>
+    <div class="index"><b>04</b> / 06</div>
+
+    <h1>截图里的字，<br /><em>直接复制走。</em></h1>
+    <p class="lede">不能复制的网页、PDF、代码截图，框选后直接变成文本。本地识别，截图不上传。</p>
+
+    <div class="media"><img src="../../capture/shots/04-ocr.png" alt="本地 OCR" /></div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>本地 OCR · 不上传</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+
+  <!-- 05 GIF -->
+  <section class="poster" id="p5">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div><div class="name">Pixmint</div><div class="sub">WINDOWS 截图工具</div></div>
+    </div>
+    <div class="index"><b>05</b> / 06</div>
+
+    <h1>把操作步骤，<br /><em>录成一张会动的图。</em></h1>
+    <p class="lede">框选一块区域直接录 GIF，10 / 15 / 30 帧可选，最长 60 秒。发教程、提 Bug 都够用。</p>
+
+    <div class="media"><img src="../../capture/shots/06-gif-setup.png" alt="GIF 录制" /></div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>GIF 录制</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+
+  <!-- 06 录屏 -->
+  <section class="poster" id="p6">
+    <div class="brand">
+      <img src="../assets/icon.png" alt="Pixmint" />
+      <div><div class="name">Pixmint</div><div class="sub">WINDOWS 截图工具</div></div>
+    </div>
+    <div class="index"><b>06</b> / 06</div>
+
+    <h1>要声音的话，<br /><em>直接录一段视频。</em></h1>
+    <p class="lede">麦克风和系统声音都能录，录制中可以暂停再继续，录完在右下角直接预览、保存。</p>
+
+    <div class="media"><img src="../../capture/shots/07-video-setup.png" alt="视频录制" /></div>
+
+    <div class="foot">
+      <div class="left"><span class="dot"></span><b>视频录制</b></div>
+      <div>pixmint.hugproducthub.top</div>
+    </div>
+  </section>
+
+</body>
+</html>

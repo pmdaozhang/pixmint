@@ -1,0 +1,2570 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixmint · 小红书功能海报</title>
+    <style>
+      :root {
+        --ink: #0b0d12;
+        --ink-2: #4b5565;
+        --ink-3: #7e8899;
+        --blue: #0285ff;
+        --blue-2: #4ca6ff;
+        --blue-soft: #e7f4ff;
+        --paper: #f4f6f9;
+        --surface: #ffffff;
+        --line: rgba(11, 13, 18, 0.09);
+        --line-strong: rgba(11, 13, 18, 0.16);
+        --shadow: 0 30px 80px rgba(20, 40, 80, 0.14);
+        --font:
+          "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI",
+          "Microsoft YaHei", "PingFang SC", sans-serif;
+        --mono: "Cascadia Code", "SF Mono", Consolas, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #dfe5ec;
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        padding: 40px;
+      }
+
+      .poster {
+        position: relative;
+        width: 1080px;
+        height: 1440px;
+        padding: 60px 72px;
+        overflow: hidden;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 650px at 88% -12%, rgba(2, 133, 255, 0.16), transparent 62%),
+          radial-gradient(720px 520px at -8% 44%, rgba(2, 133, 255, 0.075), transparent 64%),
+          linear-gradient(180deg, #fafcfe 0%, #f1f5f9 100%);
+        isolation: isolate;
+      }
+
+      .poster::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(rgba(11, 13, 18, 0.075) 1px, transparent 1px);
+        background-size: 28px 28px;
+        content: "";
+        opacity: 0.34;
+        mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.56) 46%, transparent 82%);
+        pointer-events: none;
+      }
+
+      .poster::after {
+        position: absolute;
+        right: -180px;
+        bottom: -240px;
+        z-index: -1;
+        width: 680px;
+        height: 680px;
+        border: 1px solid rgba(2, 133, 255, 0.13);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 70px rgba(2, 133, 255, 0.025),
+          0 0 0 150px rgba(2, 133, 255, 0.018);
+        content: "";
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand img {
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
+        box-shadow:
+          0 10px 24px rgba(20, 40, 80, 0.16),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      }
+
+      .brand-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .brand-name {
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -0.8px;
+        line-height: 1;
+      }
+
+      .brand-sub {
+        color: var(--ink-3);
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: 0.16em;
+        line-height: 1.4;
+      }
+
+      .platform {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 18px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--ink-2);
+        background: rgba(255, 255, 255, 0.72);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        box-shadow: inset 0 1px 0 #fff;
+      }
+
+      .platform-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--blue);
+        box-shadow: 0 0 0 4px rgba(2, 133, 255, 0.12);
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-top: 82px;
+        color: var(--blue);
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 34px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--blue);
+        content: "";
+      }
+
+      h1 {
+        max-width: 930px;
+        margin: 20px 0 0;
+        font-size: 90px;
+        font-weight: 780;
+        letter-spacing: -3.2px;
+        line-height: 1.07;
+      }
+
+      h1 .accent {
+        color: var(--blue);
+      }
+
+      .sub {
+        max-width: 880px;
+        margin: 26px 0 0;
+        color: var(--ink-2);
+        font-size: 32px;
+        font-weight: 450;
+        letter-spacing: -0.7px;
+        line-height: 1.55;
+      }
+
+      .cover h1 {
+        font-size: 104px;
+        letter-spacing: -4.4px;
+      }
+
+      .cover .sub {
+        max-width: 850px;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 26px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border: 1px solid rgba(2, 133, 255, 0.16);
+        border-radius: 999px;
+        color: #0468c8;
+        background: rgba(231, 244, 255, 0.82);
+        font-size: 15px;
+        font-weight: 650;
+        line-height: 1;
+      }
+
+      .chip .chip-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      .stage {
+        position: relative;
+        height: 560px;
+        margin-top: 46px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.94);
+        border-radius: 34px;
+        background:
+          radial-gradient(600px 360px at 92% 0%, rgba(2, 133, 255, 0.09), transparent 68%),
+          rgba(255, 255, 255, 0.72);
+        box-shadow:
+          0 30px 70px rgba(20, 40, 80, 0.13),
+          inset 0 1px 0 #fff;
+        backdrop-filter: blur(18px);
+      }
+
+      .cover .stage {
+        height: 520px;
+        margin-top: 40px;
+      }
+
+      .stage-label {
+        position: absolute;
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 999px;
+        color: var(--ink-2);
+        background: rgba(255, 255, 255, 0.9);
+        font-size: 13px;
+        font-weight: 650;
+        box-shadow: 0 8px 20px rgba(20, 40, 80, 0.1);
+      }
+
+      .stage-label.blue {
+        color: #0468c8;
+        border-color: rgba(2, 133, 255, 0.18);
+        background: #eff8ff;
+      }
+
+      .stage-note {
+        position: absolute;
+        right: 24px;
+        bottom: 18px;
+        z-index: 20;
+        color: var(--ink-3);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .footer {
+        position: absolute;
+        right: 72px;
+        bottom: 54px;
+        left: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--ink-3);
+        font-size: 15px;
+        font-weight: 550;
+      }
+
+      .footer-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .footer-line {
+        width: 46px;
+        height: 1px;
+        background: var(--line-strong);
+      }
+
+      .page {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+      }
+
+      .progress {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .progress i {
+        display: block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: rgba(11, 13, 18, 0.13);
+      }
+
+      .progress i.on {
+        width: 22px;
+        border-radius: 999px;
+        background: var(--blue);
+      }
+
+      /* ---------- shared UI mock ---------- */
+
+      .icon {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 1.8;
+      }
+
+      .mini-window {
+        position: absolute;
+        overflow: hidden;
+        border: 1px solid rgba(11, 13, 18, 0.1);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 24px 55px rgba(20, 40, 80, 0.16);
+      }
+
+      .mini-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 16px;
+        border-bottom: 1px solid rgba(11, 13, 18, 0.06);
+        background: #f8fafc;
+      }
+
+      .mini-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #d8dee7;
+      }
+
+      .mini-dot.blue {
+        background: #77baff;
+      }
+
+      .mini-title {
+        margin-left: 6px;
+        color: #6b7584;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .fake-line {
+        height: 10px;
+        border-radius: 999px;
+        background: #e6ebf1;
+      }
+
+      .fake-line.dark {
+        background: #cdd5df;
+      }
+
+      .fake-line.blue {
+        background: #cfe8ff;
+      }
+
+      .toolbar {
+        position: absolute;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 17px;
+        color: #dfe6f1;
+        background: rgba(13, 15, 20, 0.94);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      }
+
+      .tool {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 10px;
+      }
+
+      .tool .icon {
+        width: 19px;
+        height: 19px;
+      }
+
+      .tool.on {
+        color: #fff;
+        background: var(--blue);
+      }
+
+      .tool-sep {
+        width: 1px;
+        height: 22px;
+        margin: 0 3px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .selection {
+        position: absolute;
+        z-index: 15;
+        border: 3px solid var(--blue);
+        background: rgba(2, 133, 255, 0.035);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.9),
+          0 0 0 9999px rgba(10, 18, 30, 0.08);
+      }
+
+      .handle {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: var(--blue);
+        box-shadow: 0 2px 8px rgba(2, 80, 160, 0.32);
+      }
+
+      .handle.tl { top: -8px; left: -8px; }
+      .handle.tc { top: -8px; left: calc(50% - 7px); }
+      .handle.tr { top: -8px; right: -8px; }
+      .handle.ml { top: calc(50% - 7px); left: -8px; }
+      .handle.mr { top: calc(50% - 7px); right: -8px; }
+      .handle.bl { bottom: -8px; left: -8px; }
+      .handle.bc { bottom: -8px; left: calc(50% - 7px); }
+      .handle.br { right: -8px; bottom: -8px; }
+
+      .size-tag {
+        position: absolute;
+        top: -38px;
+        left: 50%;
+        padding: 6px 11px;
+        border-radius: 8px;
+        color: #fff;
+        background: var(--blue);
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+
+      .badge-number {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        color: #fff;
+        background: #ff3b30;
+        font-size: 15px;
+        font-weight: 750;
+        box-shadow: 0 5px 14px rgba(180, 20, 20, 0.28);
+      }
+
+      .annotation-text {
+        color: #ff3b30;
+        font-size: 21px;
+        font-weight: 750;
+        text-shadow: 0 1px 0 #fff;
+      }
+
+      .red-box {
+        position: absolute;
+        border: 4px solid #ff3b30;
+        border-radius: 10px;
+      }
+
+      .mosaic {
+        position: absolute;
+        overflow: hidden;
+        border-radius: 8px;
+        background:
+          linear-gradient(90deg, #68727e 25%, #9ca6b2 25% 50%, #68727e 50% 75%, #b7c0ca 75%);
+        background-size: 18px 18px;
+        filter: saturate(0.5);
+      }
+
+      /* ---------- cover ---------- */
+
+      .cover-stage {
+        position: relative;
+        height: 100%;
+      }
+
+      .cover-orb {
+        position: absolute;
+        top: 28px;
+        left: 50%;
+        width: 440px;
+        height: 440px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.95), transparent 32%),
+          linear-gradient(145deg, #dff1ff, #b7ddff 56%, #7abfff);
+        box-shadow:
+          inset -30px -40px 70px rgba(0, 74, 150, 0.18),
+          0 40px 90px rgba(2, 133, 255, 0.22);
+        transform: translateX(-50%);
+      }
+
+      .cover-icon {
+        position: absolute;
+        top: 118px;
+        left: 50%;
+        width: 260px;
+        height: 260px;
+        border-radius: 66px;
+        box-shadow:
+          0 34px 70px rgba(20, 40, 80, 0.24),
+          0 0 0 1px rgba(255, 255, 255, 0.8);
+        transform: translateX(-50%) rotate(-3deg);
+      }
+
+      .f1-card {
+        position: absolute;
+        top: 88px;
+        left: 102px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        width: 112px;
+        padding: 18px 16px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.86);
+        box-shadow: 0 24px 50px rgba(20, 40, 80, 0.16);
+        transform: rotate(-7deg);
+      }
+
+      .f1-card b {
+        font-size: 42px;
+        font-weight: 760;
+        letter-spacing: -2px;
+        line-height: 1;
+      }
+
+      .f1-card small {
+        color: var(--ink-3);
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .cover-shot {
+        position: absolute;
+        right: 60px;
+        bottom: 12px;
+        width: 360px;
+        height: 218px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 28px 60px rgba(20, 40, 80, 0.2);
+        transform: rotate(4deg);
+      }
+
+      .cover-shot::before {
+        position: absolute;
+        inset: 14px;
+        border: 2px solid var(--blue);
+        border-radius: 13px;
+        content: "";
+      }
+
+      .cover-shot .fake-line {
+        position: relative;
+        z-index: 2;
+        margin: 22px 18px 0;
+      }
+
+      .cover-shot .fake-line:nth-child(2) {
+        width: 70%;
+        margin-top: 14px;
+      }
+
+      .cover-shot .fake-line:nth-child(3) {
+        width: 86%;
+        margin-top: 14px;
+      }
+
+      .cover-shot .fake-line:nth-child(4) {
+        width: 48%;
+        margin-top: 14px;
+      }
+
+      .cover-ocr {
+        position: absolute;
+        right: 78px;
+        top: 102px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 16px;
+        border: 1px solid rgba(2, 133, 255, 0.16);
+        border-radius: 999px;
+        color: #0468c8;
+        background: rgba(235, 247, 255, 0.92);
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 14px 30px rgba(20, 40, 80, 0.1);
+      }
+
+      .cover-rec {
+        position: absolute;
+        right: 126px;
+        bottom: 290px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 16px;
+        border-radius: 999px;
+        color: #fff;
+        background: rgba(13, 15, 20, 0.9);
+        font-size: 14px;
+        font-weight: 650;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+      }
+
+      .cover-rec i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #ff453a;
+      }
+
+      .cover-f1 {
+        position: absolute;
+        left: 212px;
+        bottom: 58px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--ink-2);
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .cover-f1 b {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 15px;
+        color: var(--ink);
+        background: #fff;
+        font-size: 22px;
+        box-shadow: 0 10px 24px rgba(20, 40, 80, 0.12);
+      }
+
+      /* ---------- 01 screenshot ---------- */
+
+      .shot-window {
+        top: 44px;
+        left: 48px;
+        width: 784px;
+        height: 466px;
+      }
+
+      .shot-canvas {
+        position: relative;
+        height: calc(100% - 42px);
+        padding: 34px 38px;
+        background:
+          radial-gradient(420px 220px at 88% 0%, rgba(2, 133, 255, 0.12), transparent 66%),
+          #f6f8fb;
+      }
+
+      .doc-title {
+        width: 44%;
+        height: 16px;
+        border-radius: 999px;
+        background: #cfd8e3;
+      }
+
+      .doc-sub {
+        width: 32%;
+        height: 9px;
+        margin-top: 12px;
+        border-radius: 999px;
+        background: #e1e7ee;
+      }
+
+      .doc-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-top: 32px;
+      }
+
+      .doc-card {
+        height: 86px;
+        padding: 16px;
+        border: 1px solid rgba(11, 13, 18, 0.06);
+        border-radius: 15px;
+        background: #fff;
+      }
+
+      .doc-card .fake-line:nth-child(1) {
+        width: 56%;
+      }
+
+      .doc-card .fake-line:nth-child(2) {
+        width: 88%;
+        margin-top: 10px;
+      }
+
+      .doc-card .fake-line:nth-child(3) {
+        width: 72%;
+        margin-top: 10px;
+      }
+
+      .shot-selection {
+        top: 118px;
+        left: 78px;
+        width: 540px;
+        height: 270px;
+      }
+
+      .shot-selection .red-box {
+        top: 58px;
+        left: 28px;
+        width: 166px;
+        height: 74px;
+      }
+
+      .shot-selection .annotation-text {
+        position: absolute;
+        top: 16px;
+        left: 210px;
+      }
+
+      .shot-selection .badge-number {
+        position: absolute;
+        top: 202px;
+        left: 432px;
+      }
+
+      .shot-selection .mosaic {
+        top: 142px;
+        left: 34px;
+        width: 118px;
+        height: 92px;
+      }
+
+      .shot-arrow {
+        position: absolute;
+        top: 116px;
+        left: 258px;
+        width: 190px;
+        height: 76px;
+        overflow: visible;
+        filter: drop-shadow(0 2px 2px rgba(180, 20, 20, 0.12));
+        transform: rotate(-2deg);
+      }
+
+      .shot-arrow path {
+        fill: none;
+        stroke: #ff3b30;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 3.2px;
+      }
+
+      .shot-toolbar {
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .shot-label-1 {
+        top: 10px;
+        right: 28px;
+      }
+
+      .shot-label-2 {
+        top: 10px;
+        left: 26px;
+      }
+
+      .shot-extra {
+        position: absolute;
+        top: 90px;
+        right: 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 146px;
+      }
+
+      .mini-note {
+        padding: 11px 12px;
+        border: 1px solid rgba(11, 13, 18, 0.07);
+        border-radius: 13px;
+        color: #5d6878;
+        background: rgba(255, 255, 255, 0.86);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+
+      /* ---------- 02 pin ---------- */
+
+      .pin-bg-window {
+        top: 46px;
+        left: 36px;
+        width: 690px;
+        height: 468px;
+        opacity: 0.72;
+        filter: saturate(0.7);
+      }
+
+      .pin-bg-body {
+        display: grid;
+        grid-template-columns: 140px 1fr;
+        gap: 22px;
+        height: calc(100% - 42px);
+        padding: 28px;
+      }
+
+      .pin-sidebar {
+        padding: 16px;
+        border-radius: 14px;
+        background: #f3f6fa;
+      }
+
+      .pin-sidebar .fake-line {
+        margin-bottom: 12px;
+      }
+
+      .pin-main .fake-line {
+        margin-bottom: 12px;
+      }
+
+      .pin-main .fake-line:nth-child(1) {
+        width: 62%;
+        height: 16px;
+        background: #cfd8e3;
+      }
+
+      .pin-main .fake-line:nth-child(2) {
+        width: 94%;
+        margin-top: 20px;
+      }
+
+      .pin-main .fake-line:nth-child(3) {
+        width: 88%;
+      }
+
+      .pin-main .fake-line:nth-child(4) {
+        width: 91%;
+      }
+
+      .pin-card {
+        position: absolute;
+        top: 78px;
+        right: 52px;
+        width: 442px;
+        height: 314px;
+        overflow: visible;
+        border: 2px solid rgba(2, 133, 255, 0.36);
+        border-radius: 22px;
+        background: #fff;
+        box-shadow:
+          0 34px 70px rgba(20, 40, 80, 0.24),
+          0 0 0 8px rgba(255, 255, 255, 0.46);
+        transform: rotate(2deg);
+      }
+
+      .pin-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        padding: 0 15px 0 17px;
+        border-bottom: 1px solid rgba(11, 13, 18, 0.06);
+        border-radius: 20px 20px 0 0;
+        background: #f8fafc;
+      }
+
+      .pin-card-top span {
+        color: #6b7584;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .pin-card-body {
+        position: relative;
+        height: calc(100% - 44px);
+        padding: 24px;
+        border-radius: 0 0 20px 20px;
+        background:
+          radial-gradient(260px 160px at 92% 0%, rgba(2, 133, 255, 0.1), transparent 65%),
+          #fff;
+      }
+
+      .pin-card-body .fake-line {
+        margin-bottom: 14px;
+      }
+
+      .pin-card-body .fake-line:nth-child(1) {
+        width: 74%;
+        height: 15px;
+        background: #c9d3df;
+      }
+
+      .pin-card-body .fake-line:nth-child(2) {
+        width: 92%;
+      }
+
+      .pin-card-body .fake-line:nth-child(3) {
+        width: 84%;
+      }
+
+      .pin-card-body .fake-line:nth-child(4) {
+        width: 66%;
+      }
+
+      .pin-highlight {
+        margin-top: 20px;
+        padding: 14px;
+        border-left: 3px solid var(--blue);
+        border-radius: 0 10px 10px 0;
+        color: #3a4656;
+        background: #f2f8ff;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+
+      .pin-badge {
+        position: absolute;
+        top: -18px;
+        left: 18px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 13px;
+        border-radius: 999px;
+        color: #fff;
+        background: var(--blue);
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(2, 133, 255, 0.28);
+      }
+
+      .pin-menu {
+        position: absolute;
+        right: 46px;
+        bottom: 42px;
+        width: 210px;
+        padding: 9px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 20px 44px rgba(20, 40, 80, 0.18);
+      }
+
+      .pin-menu-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 10px;
+        border-radius: 9px;
+        color: #3e4958;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .pin-menu-row.active {
+        color: #0468c8;
+        background: #eef8ff;
+      }
+
+      .pin-menu-row span:last-child {
+        color: #8a94a3;
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .pin-zoom {
+        top: 30px;
+        right: 32px;
+      }
+
+      .pin-label {
+        left: 28px;
+        bottom: 22px;
+      }
+
+      /* ---------- 03 OCR ---------- */
+
+      .ocr-code {
+        position: absolute;
+        top: 54px;
+        left: 42px;
+        width: 480px;
+        height: 410px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 22px;
+        color: #d7e2f0;
+        background: #0e1117;
+        box-shadow: 0 28px 60px rgba(8, 12, 24, 0.28);
+      }
+
+      .ocr-code-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        color: #7e8a9c;
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      .ocr-code-body {
+        padding: 24px 22px;
+        font-family: var(--mono);
+        font-size: 14px;
+        line-height: 1.75;
+        white-space: pre;
+      }
+
+      .tok-key { color: #82b6ff; }
+      .tok-fn { color: #f6c177; }
+      .tok-str { color: #95d7a7; }
+      .tok-com { color: #66758a; }
+
+      .ocr-select {
+        position: absolute;
+        top: 170px;
+        left: 18px;
+        width: 430px;
+        height: 92px;
+        border: 2px solid var(--blue);
+        border-radius: 9px;
+        background: rgba(2, 133, 255, 0.12);
+      }
+
+      .ocr-select::after {
+        position: absolute;
+        right: 6px;
+        bottom: -2px;
+        padding: 4px 8px;
+        border-radius: 6px 0 7px 0;
+        color: #fff;
+        background: var(--blue);
+        content: "选区";
+        font-family: var(--font);
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .ocr-result {
+        position: absolute;
+        top: 54px;
+        right: 42px;
+        width: 416px;
+        height: 410px;
+        padding: 22px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 28px 60px rgba(20, 40, 80, 0.16);
+      }
+
+      .ocr-result-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .ocr-result-title {
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 750;
+      }
+
+      .ocr-local {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        color: #0468c8;
+        background: #eaf7ff;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .ocr-text {
+        margin-top: 18px;
+        padding: 16px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 13px;
+        color: #293342;
+        background: #f8fafc;
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+
+      .ocr-copy {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        margin-top: 16px;
+        border-radius: 11px;
+        color: #fff;
+        background: var(--blue);
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 10px 22px rgba(2, 133, 255, 0.22);
+      }
+
+      .ocr-arrow {
+        position: absolute;
+        top: 240px;
+        left: 52.4%;
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 1px solid rgba(2, 133, 255, 0.2);
+        border-radius: 50%;
+        color: var(--blue);
+        background: #fff;
+        box-shadow: 0 8px 20px rgba(20, 40, 80, 0.12);
+      }
+
+      .ocr-chip-1 {
+        top: 10px;
+        left: 30px;
+      }
+
+      .ocr-chip-2 {
+        top: 10px;
+        right: 30px;
+      }
+
+      /* ---------- 04 translate ---------- */
+
+      .trans-window {
+        position: absolute;
+        top: 52px;
+        left: 50%;
+        width: 730px;
+        height: 422px;
+        overflow: hidden;
+        border: 1px solid rgba(11, 13, 18, 0.09);
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 30px 70px rgba(20, 40, 80, 0.18);
+        transform: translateX(-50%);
+      }
+
+      .trans-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 48px;
+        padding: 0 18px;
+        border-bottom: 1px solid rgba(11, 13, 18, 0.06);
+        background: #f8fafc;
+      }
+
+      .trans-head b {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .trans-head span {
+        color: #7e8898;
+        font-size: 12px;
+      }
+
+      .trans-body {
+        padding: 20px;
+      }
+
+      .trans-panel {
+        padding: 16px 18px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 14px;
+        background: #f8fafc;
+      }
+
+      .trans-panel.source {
+        color: #3c4757;
+        font-size: 20px;
+        font-weight: 550;
+        line-height: 1.45;
+      }
+
+      .trans-panel.result {
+        color: #16202c;
+        background: #f2f8ff;
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.45;
+      }
+
+      .trans-direction {
+        display: flex;
+        justify-content: center;
+        margin: 12px 0;
+      }
+
+      .trans-direction span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 13px;
+        border: 1px solid rgba(2, 133, 255, 0.18);
+        border-radius: 999px;
+        color: #0468c8;
+        background: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(20, 40, 80, 0.08);
+      }
+
+      .trans-actions {
+        display: flex;
+        gap: 9px;
+        margin-top: 14px;
+      }
+
+      .trans-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 10px;
+        color: #4d5969;
+        background: #fff;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .trans-action.primary {
+        color: #fff;
+        border-color: transparent;
+        background: var(--blue);
+      }
+
+      .word-card {
+        position: absolute;
+        right: 26px;
+        bottom: 32px;
+        width: 246px;
+        padding: 18px;
+        border: 1px solid rgba(2, 133, 255, 0.18);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 22px 48px rgba(20, 40, 80, 0.18);
+        transform: rotate(3deg);
+      }
+
+      .word-card b {
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -0.6px;
+      }
+
+      .word-card .phonetic {
+        margin-top: 3px;
+        color: #7c8797;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+
+      .word-card .meaning {
+        margin-top: 12px;
+        color: #263242;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+      }
+
+      .word-card .speak {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        color: #0468c8;
+        background: #eaf7ff;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .trans-note {
+        position: absolute;
+        right: 300px;
+        bottom: 14px;
+        left: 24px;
+        color: #7e8898;
+        font-size: 11px;
+        line-height: 1.35;
+        text-align: left;
+      }
+
+      .trans-chip-1 {
+        top: 10px;
+        left: 28px;
+      }
+
+      .trans-chip-2 {
+        top: 10px;
+        right: 28px;
+      }
+
+      /* ---------- 05 GIF ---------- */
+
+      .gif-window {
+        top: 44px;
+        left: 54px;
+        width: 760px;
+        height: 448px;
+      }
+
+      .gif-canvas {
+        position: relative;
+        height: calc(100% - 42px);
+        padding: 30px;
+        background:
+          radial-gradient(420px 220px at 88% 0%, rgba(255, 59, 48, 0.06), transparent 65%),
+          #f7f9fc;
+      }
+
+      .gif-selection {
+        position: absolute;
+        top: 54px;
+        left: 54px;
+        width: 520px;
+        height: 250px;
+        border: 3px solid #ff3b30;
+        border-radius: 4px;
+        background: rgba(255, 59, 48, 0.035);
+      }
+
+      .gif-selection .size-tag {
+        top: auto;
+        bottom: -38px;
+        background: #ff3b30;
+      }
+
+      .gif-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        padding: 28px;
+      }
+
+      .gif-tile {
+        height: 80px;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px rgba(11, 13, 18, 0.06);
+      }
+
+      .gif-tile .fake-line {
+        margin: 16px 14px 0;
+      }
+
+      .gif-tile .fake-line:nth-child(2) {
+        width: 62%;
+        margin-top: 9px;
+      }
+
+      .gif-recorder {
+        position: absolute;
+        bottom: 28px;
+        left: 50%;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 17px;
+        color: #e9eef6;
+        background: rgba(13, 15, 20, 0.95);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        transform: translateX(-50%);
+      }
+
+      .rec-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #ff453a;
+        box-shadow: 0 0 0 4px rgba(255, 69, 58, 0.16);
+      }
+
+      .rec-time {
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .rec-fps {
+        padding: 5px 8px;
+        border-radius: 7px;
+        color: #c7d4e5;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .rec-btn {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 10px;
+        color: #e9eef6;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .rec-btn.stop {
+        color: #fff;
+        background: #ff3b30;
+      }
+
+      .rec-btn .icon {
+        width: 18px;
+        height: 18px;
+      }
+
+      .gif-result {
+        position: absolute;
+        right: 28px;
+        bottom: 28px;
+        z-index: 25;
+        width: 300px;
+        padding: 16px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 22px 48px rgba(20, 40, 80, 0.18);
+      }
+
+      .result-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #263242;
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .result-head i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34c759;
+      }
+
+      .result-meta {
+        margin-top: 8px;
+        color: #7e8898;
+        font-family: var(--mono);
+        font-size: 10px;
+        line-height: 1.55;
+      }
+
+      .result-actions {
+        display: flex;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .result-actions span {
+        padding: 6px 9px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 8px;
+        color: #4d5969;
+        background: #f8fafc;
+        font-size: 10px;
+        font-weight: 650;
+      }
+
+      .gif-chip-1 {
+        top: 10px;
+        left: 26px;
+      }
+
+      .gif-chip-2 {
+        top: 10px;
+        right: 26px;
+      }
+
+      /* ---------- 06 video ---------- */
+
+      .video-window {
+        top: 44px;
+        left: 54px;
+        width: 760px;
+        height: 448px;
+      }
+
+      .video-canvas {
+        position: relative;
+        height: calc(100% - 42px);
+        padding: 30px;
+        background:
+          radial-gradient(420px 220px at 10% 0%, rgba(2, 133, 255, 0.12), transparent 65%),
+          #f7f9fc;
+      }
+
+      .video-selection {
+        position: absolute;
+        top: 54px;
+        left: 54px;
+        width: 520px;
+        height: 250px;
+        border: 3px solid #ff3b30;
+        border-radius: 4px;
+        background:
+          linear-gradient(135deg, rgba(2, 133, 255, 0.06), rgba(255, 59, 48, 0.035));
+      }
+
+      .video-selection .size-tag {
+        top: auto;
+        bottom: -38px;
+        background: #ff3b30;
+      }
+
+      .video-content {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 14px;
+        padding: 28px;
+      }
+
+      .video-tile {
+        height: 80px;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: inset 0 0 0 1px rgba(11, 13, 18, 0.06);
+      }
+
+      .video-tile .fake-line {
+        margin: 16px 14px 0;
+      }
+
+      .video-tile .fake-line:nth-child(2) {
+        width: 58%;
+        margin-top: 9px;
+      }
+
+      .rec-badge {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        color: #fff;
+        background: rgba(255, 59, 48, 0.92);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+      }
+
+      .rec-badge i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #fff;
+      }
+
+      .waveform {
+        position: absolute;
+        right: 36px;
+        bottom: 104px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 72px;
+      }
+
+      .waveform i {
+        display: block;
+        width: 5px;
+        border-radius: 999px;
+        background: #7dbdff;
+      }
+
+      .video-controls {
+        position: absolute;
+        bottom: 28px;
+        left: 50%;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 17px;
+        color: #e9eef6;
+        background: rgba(13, 15, 20, 0.95);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        transform: translateX(-50%);
+      }
+
+      .video-result {
+        position: absolute;
+        right: 28px;
+        bottom: 28px;
+        z-index: 25;
+        width: 300px;
+        padding: 16px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 22px 48px rgba(20, 40, 80, 0.18);
+      }
+
+      .video-note {
+        position: absolute;
+        right: auto;
+        bottom: 12px;
+        left: 30px;
+        color: #7e8898;
+        font-size: 11px;
+      }
+
+      .video-chip-1 {
+        top: 10px;
+        left: 26px;
+      }
+
+      .video-chip-2 {
+        top: 10px;
+        right: 26px;
+      }
+
+      /* ---------- 07 quiet ---------- */
+
+      .desk-window {
+        top: 42px;
+        left: 34px;
+        width: 700px;
+        height: 470px;
+        opacity: 0.66;
+        filter: saturate(0.72);
+      }
+
+      .desk-body {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 20px;
+        height: calc(100% - 42px);
+        padding: 24px;
+      }
+
+      .desk-side {
+        padding: 14px;
+        border-radius: 13px;
+        background: #f3f6fa;
+      }
+
+      .desk-side .fake-line {
+        margin-bottom: 12px;
+      }
+
+      .desk-main .fake-line {
+        margin-bottom: 13px;
+      }
+
+      .desk-main .fake-line:nth-child(1) {
+        width: 56%;
+        height: 16px;
+        background: #cfd8e3;
+      }
+
+      .desk-main .fake-line:nth-child(2) {
+        width: 96%;
+        margin-top: 20px;
+      }
+
+      .desk-main .fake-line:nth-child(3) {
+        width: 88%;
+      }
+
+      .desk-main .fake-line:nth-child(4) {
+        width: 92%;
+      }
+
+      .tray-menu {
+        position: absolute;
+        top: 54px;
+        right: 42px;
+        width: 306px;
+        padding: 12px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 30px 70px rgba(20, 40, 80, 0.22);
+      }
+
+      .tray-head {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 9px 13px;
+        border-bottom: 1px solid rgba(11, 13, 18, 0.07);
+      }
+
+      .tray-head img {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+
+      .tray-head b {
+        display: block;
+        font-size: 15px;
+        font-weight: 750;
+      }
+
+      .tray-head span {
+        display: block;
+        margin-top: 2px;
+        color: #8a94a3;
+        font-size: 10px;
+        font-weight: 550;
+      }
+
+      .tray-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 10px;
+        border-radius: 10px;
+        color: #3e4958;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .tray-row .shortcut {
+        padding: 3px 7px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 6px;
+        color: #8a94a3;
+        background: #f7f9fc;
+        font-family: var(--mono);
+        font-size: 10px;
+      }
+
+      .tray-row.active {
+        color: #0468c8;
+        background: #eef8ff;
+      }
+
+      .tray-sep {
+        height: 1px;
+        margin: 7px 10px;
+        background: rgba(11, 13, 18, 0.07);
+      }
+
+      .history-card {
+        position: absolute;
+        right: 42px;
+        bottom: 40px;
+        width: 430px;
+        padding: 17px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 22px 48px rgba(20, 40, 80, 0.16);
+      }
+
+      .history-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .history-head b {
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .history-head span {
+        color: #7e8898;
+        font-size: 10px;
+      }
+
+      .history-strip {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .history-thumb {
+        position: relative;
+        height: 74px;
+        overflow: hidden;
+        border-radius: 9px;
+        background:
+          linear-gradient(150deg, #dcecff, #f7fbff 58%, #e8eef6);
+        box-shadow: inset 0 0 0 1px rgba(11, 13, 18, 0.06);
+      }
+
+      .history-thumb::before {
+        position: absolute;
+        inset: 12px 10px auto;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(2, 133, 255, 0.22);
+        content: "";
+      }
+
+      .history-thumb::after {
+        position: absolute;
+        right: 9px;
+        bottom: 10px;
+        left: 9px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(11, 13, 18, 0.09);
+        box-shadow: 0 -7px 0 rgba(11, 13, 18, 0.07);
+        content: "";
+      }
+
+      .setting-pill {
+        position: absolute;
+        left: 46px;
+        bottom: 36px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 14px;
+        border: 1px solid rgba(11, 13, 18, 0.08);
+        border-radius: 999px;
+        color: #4d5969;
+        background: rgba(255, 255, 255, 0.9);
+        font-size: 12px;
+        font-weight: 650;
+        box-shadow: 0 12px 26px rgba(20, 40, 80, 0.1);
+      }
+
+      .setting-pill i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34c759;
+      }
+
+      .quiet-chip-1 {
+        top: 10px;
+        left: 28px;
+      }
+
+      .quiet-chip-2 {
+        top: 10px;
+        right: 28px;
+      }
+
+      @media print {
+        body {
+          gap: 0;
+          padding: 0;
+          background: #fff;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+      <defs>
+        <symbol id="i-crop" viewBox="0 0 24 24">
+          <path d="M6 2v16h16" />
+          <path d="M2 6h16v16" />
+        </symbol>
+        <symbol id="i-rect" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+        </symbol>
+        <symbol id="i-ellipse" viewBox="0 0 24 24">
+          <ellipse cx="12" cy="12" rx="9" ry="7" />
+        </symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24">
+          <path d="M4 19 20 5" />
+          <path d="M13 5h7v7" />
+        </symbol>
+        <symbol id="i-mosaic" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <rect x="14" y="14" width="6" height="6" rx="1" />
+        </symbol>
+        <symbol id="i-text" viewBox="0 0 24 24">
+          <path d="M4 6h16" />
+          <path d="M12 6v14" />
+          <path d="M8 20h8" />
+        </symbol>
+        <symbol id="i-number" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v10" />
+          <path d="M8.5 11 12 7l3.5 4" />
+        </symbol>
+        <symbol id="i-ocr" viewBox="0 0 24 24">
+          <path d="M8 4H5a1 1 0 0 0-1 1v3" />
+          <path d="M16 4h3a1 1 0 0 1 1 1v3" />
+          <path d="M8 20H5a1 1 0 0 1-1-1v-3" />
+          <path d="M16 20h3a1 1 0 0 0 1-1v-3" />
+          <path d="M8 9h8" />
+          <path d="M8 13h6" />
+          <path d="M8 17h4" />
+        </symbol>
+        <symbol id="i-translate" viewBox="0 0 24 24">
+          <path d="M4 5h8" />
+          <path d="M8 3v2" />
+          <path d="M5 9c2.2 0 4.1-1.4 5-4" />
+          <path d="M7 9c1 0 2.2-.4 3.2-1.1" />
+          <path d="M12 20l4-10 4 10" />
+          <path d="M13.5 16h5" />
+        </symbol>
+        <symbol id="i-pin" viewBox="0 0 24 24">
+          <path d="m9 4 6 6" />
+          <path d="m7 6 4-4 4 4-2.5 2.5.8 4.2-2.3 2.3-6.6-6.6 2.3-2.3L11 4" />
+          <path d="m6 14 4 4" />
+          <path d="m4 20 5-5" />
+        </symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="11" height="11" rx="2" />
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+        </symbol>
+        <symbol id="i-save" viewBox="0 0 24 24">
+          <path d="M5 3h11l3 3v15H5z" />
+          <path d="M8 3v6h8V3" />
+          <path d="M8 21v-7h8v7" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.4 7 7.2 4.2l.1.1A1.7 1.7 0 0 0 9.2 4.6a1.7 1.7 0 0 0 1-1.6V3h4v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 2.8 2.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4h-.2a1.7 1.7 0 0 0-1.6 1Z" />
+        </symbol>
+        <symbol id="i-history" viewBox="0 0 24 24">
+          <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6" />
+          <path d="M4 3v5.6h5.6" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24">
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0" />
+          <path d="M12 18v3" />
+        </symbol>
+        <symbol id="i-video" viewBox="0 0 24 24">
+          <rect x="3" y="6" width="13" height="12" rx="2" />
+          <path d="m16 10 5-3v10l-5-3" />
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24">
+          <path d="M9 5v14" />
+          <path d="M15 5v14" />
+        </symbol>
+        <symbol id="i-stop" viewBox="0 0 24 24">
+          <rect x="6" y="6" width="12" height="12" rx="2" />
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24">
+          <path d="m8 5 11 7-11 7z" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24">
+          <path d="m9 18 6-6-6-6" />
+        </symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- 01 / COVER -->
+    <section class="poster cover" id="p01">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">PIXMINT · 01 / 08</div>
+      <h1>截图之后，<br /><span class="accent">顺手把事做完。</span></h1>
+      <p class="sub">
+        Pixmint 把截图、标注、钉图、OCR 翻译和 GIF / 视频录制，收进一个安静的工具。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>F1 即取即用</span>
+        <span class="chip"><i class="chip-dot"></i>本地 OCR</span>
+        <span class="chip"><i class="chip-dot"></i>无账号</span>
+        <span class="chip"><i class="chip-dot"></i>常驻托盘</span>
+      </div>
+
+      <div class="stage">
+        <div class="cover-stage">
+          <div class="cover-orb"></div>
+          <img class="cover-icon" src="./assets/icon.png" alt="" />
+          <div class="f1-card"><b>F1</b><small>截图</small></div>
+          <div class="cover-ocr"><svg class="icon" style="width:17px;height:17px"><use href="#i-ocr" /></svg> OCR / 翻译</div>
+          <div class="cover-rec"><i></i> GIF / 视频录制</div>
+          <div class="cover-shot">
+            <div class="fake-line dark"></div>
+            <div class="fake-line"></div>
+            <div class="fake-line blue"></div>
+            <div class="fake-line"></div>
+          </div>
+          <div class="cover-f1"><b>F1</b><span>截完就能处理<br />不用切窗口</span></div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>截图 · 标注 · 钉图 · OCR · 录制</span></div>
+        <div class="progress"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="page">01 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 02 / SCREENSHOT + ANNOTATION -->
+    <section class="poster" id="p02">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">01 · 截图与标注</div>
+      <h1>截完就能改，<br />不用再开编辑器。</h1>
+      <p class="sub">
+        F1 唤起，框选后直接标注。矩形、椭圆、箭头、马赛克、文字、序号都在手边。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>多显示器</span>
+        <span class="chip"><i class="chip-dot"></i>8 个拖拽手柄</span>
+        <span class="chip"><i class="chip-dot"></i>撤销 / 重做</span>
+      </div>
+
+      <div class="stage">
+        <div class="mini-window shot-window">
+          <div class="mini-bar">
+            <i class="mini-dot"></i><i class="mini-dot"></i><i class="mini-dot blue"></i>
+            <span class="mini-title">产品说明 · 截图预览</span>
+          </div>
+          <div class="shot-canvas">
+            <div class="doc-title"></div>
+            <div class="doc-sub"></div>
+            <div class="doc-grid">
+              <div class="doc-card"><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div></div>
+              <div class="doc-card"><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="selection shot-selection">
+          <span class="size-tag">640 × 420</span>
+          <i class="handle tl"></i><i class="handle tc"></i><i class="handle tr"></i><i class="handle ml"></i><i class="handle mr"></i><i class="handle bl"></i><i class="handle bc"></i><i class="handle br"></i>
+          <div class="red-box"></div>
+          <div class="annotation-text">重点</div>
+          <div class="mosaic"></div>
+          <svg class="shot-arrow" viewBox="0 0 190 76" aria-hidden="true">
+            <path d="M 8 60 C 52 62 84 48 120 34 C 142 25 160 18 178 12" />
+            <path d="M 163 7 L 178 12 L 169 25" />
+          </svg>
+          <div class="badge-number">1</div>
+        </div>
+
+        <div class="toolbar shot-toolbar">
+          <span class="tool on"><svg class="icon"><use href="#i-rect" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-ellipse" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-arrow" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-mosaic" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-text" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-number" /></svg></span>
+          <span class="tool-sep"></span>
+          <span class="tool"><svg class="icon"><use href="#i-ocr" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-translate" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-pin" /></svg></span>
+          <span class="tool-sep"></span>
+          <span class="tool"><svg class="icon"><use href="#i-copy" /></svg></span>
+          <span class="tool"><svg class="icon"><use href="#i-save" /></svg></span>
+        </div>
+
+        <span class="stage-label blue shot-label-1">实时尺寸 640 × 420</span>
+        <span class="stage-label shot-label-2">反向拖动也支持</span>
+        <div class="shot-extra">
+          <div class="mini-note">颜色 / 线宽<br />随手调</div>
+          <div class="mini-note">双击删除<br />选中可移动</div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>多显示器 · 8 个拖拽手柄 · 撤销 / 重做</span></div>
+        <div class="progress"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="page">02 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 03 / PIN -->
+    <section class="poster" id="p03">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">02 · 钉图</div>
+      <h1>把参考图，<br />钉在屏幕最上层。</h1>
+      <p class="sub">
+        拖动、滚轮缩放、调透明度、开鼠标穿透。对照写稿、临摹、核对数据，都不用反复切窗口。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>置顶</span>
+        <span class="chip"><i class="chip-dot"></i>滚轮缩放</span>
+        <span class="chip"><i class="chip-dot"></i>鼠标穿透</span>
+      </div>
+
+      <div class="stage">
+        <div class="mini-window pin-bg-window">
+          <div class="mini-bar">
+            <i class="mini-dot"></i><i class="mini-dot"></i><i class="mini-dot blue"></i>
+            <span class="mini-title">文档 · 参考资料</span>
+          </div>
+          <div class="pin-bg-body">
+            <div class="pin-sidebar"><div class="fake-line dark"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div></div>
+            <div class="pin-main"><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div></div>
+          </div>
+        </div>
+
+        <div class="pin-card">
+          <div class="pin-badge"><svg class="icon" style="width:14px;height:14px"><use href="#i-pin" /></svg> 已置顶</div>
+          <div class="pin-card-top"><span>参考图.png</span><span>80%</span></div>
+          <div class="pin-card-body">
+            <div class="fake-line"></div>
+            <div class="fake-line"></div>
+            <div class="fake-line"></div>
+            <div class="fake-line"></div>
+            <div class="pin-highlight">按住图片拖动，滚轮缩放。右键还能调透明度或开鼠标穿透。</div>
+          </div>
+        </div>
+
+        <div class="pin-menu">
+          <div class="pin-menu-row active"><span>不透明度</span><span>80%</span></div>
+          <div class="pin-menu-row"><span>鼠标穿透</span><span>关闭</span></div>
+          <div class="pin-menu-row"><span>复制</span><span>Ctrl+C</span></div>
+          <div class="pin-menu-row"><span>保存</span><span>Ctrl+S</span></div>
+          <div class="pin-menu-row"><span>关闭</span><span>Esc</span></div>
+        </div>
+
+        <span class="stage-label blue pin-zoom">滚轮缩放 · 保持比例</span>
+        <span class="stage-label pin-label">右键菜单：透明度 / 穿透 / 保存</span>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>置顶 · 缩放 · 透明度 · 鼠标穿透</span></div>
+        <div class="progress"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="page">03 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 04 / OCR -->
+    <section class="poster" id="p04">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">03 · 本地 OCR</div>
+      <h1>截图里的字，<br />直接变成可复制文本。</h1>
+      <p class="sub">
+        PaddleOCR 本地识别，中英混排、代码、小字都能读。截图不上传，识别完直接复制。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>本地模型</span>
+        <span class="chip"><i class="chip-dot"></i>中英混排</span>
+        <span class="chip"><i class="chip-dot"></i>一键复制</span>
+      </div>
+
+      <div class="stage">
+        <div class="ocr-code">
+          <div class="ocr-code-bar"><i class="mini-dot"></i><i class="mini-dot"></i><i class="mini-dot blue"></i><span style="margin-left:6px">capture.ts</span></div>
+          <div class="ocr-code-body"><span class="tok-com">// 识别选区，不上传截图</span>
+<span class="tok-key">const</span> area = <span class="tok-fn">select</span>(screen);
+<span class="tok-key">const</span> text = <span class="tok-key">await</span> <span class="tok-fn">ocr</span>(area, {
+  lang: <span class="tok-str">"zh-Hans-CN"</span>,
+  local: <span class="tok-key">true</span>
+});
+<span class="tok-fn">copy</span>(text);</div>
+          <div class="ocr-select"></div>
+        </div>
+
+        <div class="ocr-arrow"><svg class="icon" style="width:18px;height:18px"><use href="#i-chevron" /></svg></div>
+
+        <div class="ocr-result">
+          <div class="ocr-result-head">
+            <div class="ocr-result-title">识别结果</div>
+            <div class="ocr-local"><i class="chip-dot"></i> 本地</div>
+          </div>
+          <div class="ocr-text">// 识别选区，不上传截图
+const area = select(screen);
+const text = await ocr(area, {
+  lang: "zh-Hans-CN",
+  local: true
+});</div>
+          <div class="ocr-copy"><svg class="icon" style="width:15px;height:15px"><use href="#i-copy" /></svg> 复制文本</div>
+        </div>
+
+        <span class="stage-label blue ocr-chip-1">小选区自动放大</span>
+        <span class="stage-label ocr-chip-2">截图不上传</span>
+        <span class="stage-note">本地 OCR 模型随应用安装</span>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>本地模型 · 中英混排 · 一键复制</span></div>
+        <div class="progress"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="page">04 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 05 / TRANSLATE -->
+    <section class="poster" id="p05">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">04 · 翻译</div>
+      <h1>看不懂的句子，<br />截一下就能翻。</h1>
+      <p class="sub">
+        自动判断中英方向；拿不准时手动选。单词给音标释义，句子给原文和译文，分别复制。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>中 → 英</span>
+        <span class="chip"><i class="chip-dot"></i>英 → 中</span>
+        <span class="chip"><i class="chip-dot"></i>单词卡</span>
+      </div>
+
+      <div class="stage">
+        <div class="trans-window">
+          <div class="trans-head"><b>翻译</b><span>截图选区 · 自动判断方向</span></div>
+          <div class="trans-body">
+            <div class="trans-panel source">Small steps, every day.</div>
+            <div class="trans-direction"><span>EN → CN <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron" /></svg></span></div>
+            <div class="trans-panel result">每天一小步。</div>
+            <div class="trans-actions">
+              <span class="trans-action primary"><svg class="icon" style="width:13px;height:13px"><use href="#i-copy" /></svg> 复制译文</span>
+              <span class="trans-action"><svg class="icon" style="width:13px;height:13px"><use href="#i-copy" /></svg> 复制原文</span>
+              <span class="trans-action"><svg class="icon" style="width:13px;height:13px"><use href="#i-translate" /></svg> 重新翻译</span>
+            </div>
+          </div>
+          <div class="trans-note">翻译需在设置中配置 OpenAI 兼容接口或 DeepL Key</div>
+        </div>
+
+        <div class="word-card">
+          <b>mint</b>
+          <div class="phonetic">/mint/ · n. / vt.</div>
+          <div class="meaning">n. 薄荷；造币厂<br />vt. 铸造；制造</div>
+          <div class="speak"><svg class="icon" style="width:13px;height:13px"><use href="#i-play" /></svg> 发音</div>
+        </div>
+
+        <span class="stage-label blue trans-chip-1">单词 / 句子自动分流</span>
+        <span class="stage-label trans-chip-2">原文可编辑</span>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>中 → 英 / 英 → 中 · 单词卡 · 句子翻译</span></div>
+        <div class="progress"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="page">05 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 06 / GIF -->
+    <section class="poster" id="p06">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">05 · GIF 录制</div>
+      <h1>操作步骤，<br />录成一张会动的图。</h1>
+      <p class="sub">
+        框选区域，按 10 / 15 / 30 FPS 录制，最长 60 秒。预览满意再保存，也能复制首帧。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>10 / 15 / 30 FPS</span>
+        <span class="chip"><i class="chip-dot"></i>最长 60 秒</span>
+        <span class="chip"><i class="chip-dot"></i>复制首帧</span>
+      </div>
+
+      <div class="stage">
+        <div class="mini-window gif-window">
+          <div class="mini-bar">
+            <i class="mini-dot"></i><i class="mini-dot"></i><i class="mini-dot blue"></i>
+            <span class="mini-title">录制预览 · GIF</span>
+          </div>
+          <div class="gif-canvas">
+            <div class="gif-content">
+              <div class="gif-tile"><div class="fake-line dark"></div><div class="fake-line"></div></div>
+              <div class="gif-tile"><div class="fake-line dark"></div><div class="fake-line"></div></div>
+              <div class="gif-tile"><div class="fake-line dark"></div><div class="fake-line"></div></div>
+              <div class="gif-tile"><div class="fake-line dark"></div><div class="fake-line"></div></div>
+            </div>
+            <div class="gif-selection"><span class="size-tag">640 × 420</span></div>
+          </div>
+        </div>
+
+        <div class="gif-recorder">
+          <i class="rec-dot"></i>
+          <span class="rec-time">00:12</span>
+          <span class="rec-fps">30 FPS</span>
+          <span class="rec-btn"><svg class="icon"><use href="#i-pause" /></svg></span>
+          <span class="rec-btn stop"><svg class="icon"><use href="#i-stop" /></svg></span>
+        </div>
+
+        <div class="gif-result">
+          <div class="result-head"><i></i>录制完成</div>
+          <div class="result-meta">recording.gif · 640 × 420<br />3.2 MB · 00:12</div>
+          <div class="result-actions"><span>预览</span><span>保存</span><span>复制首帧</span></div>
+        </div>
+
+        <span class="stage-label blue gif-chip-1">选区录制</span>
+        <span class="stage-label gif-chip-2">倒计时 3 · 2 · 1</span>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>选区录制 · 三档帧率 · 预览 / 保存</span></div>
+        <div class="progress"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+        <div class="page">06 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 07 / VIDEO -->
+    <section class="poster" id="p07">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">06 · 视频录制</div>
+      <h1>需要声音？<br />直接录一段 MP4。</h1>
+      <p class="sub">
+        麦克风和系统音都能收，支持暂停续录。MP4 优先，系统不支持时自动回退 WebM。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>麦克风 / 系统音</span>
+        <span class="chip"><i class="chip-dot"></i>暂停继续</span>
+        <span class="chip"><i class="chip-dot"></i>最长 10 分钟</span>
+      </div>
+
+      <div class="stage">
+        <div class="mini-window video-window">
+          <div class="mini-bar">
+            <i class="mini-dot"></i><i class="mini-dot"></i><i class="mini-dot blue"></i>
+            <span class="mini-title">录制预览 · 视频</span>
+          </div>
+          <div class="video-canvas">
+            <div class="video-content">
+              <div class="video-tile"><div class="fake-line dark"></div><div class="fake-line"></div></div>
+              <div class="video-tile"><div class="fake-line dark"></div><div class="fake-line"></div></div>
+            </div>
+            <div class="video-selection">
+              <span class="size-tag">800 × 500</span>
+              <div class="rec-badge"><i></i>REC</div>
+            </div>
+            <div class="waveform">
+              <i style="height:18px"></i><i style="height:36px"></i><i style="height:24px"></i><i style="height:56px"></i><i style="height:40px"></i><i style="height:66px"></i><i style="height:30px"></i><i style="height:50px"></i><i style="height:22px"></i><i style="height:42px"></i><i style="height:28px"></i><i style="height:54px"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-controls">
+          <i class="rec-dot"></i>
+          <span class="rec-time">00:18</span>
+          <span class="rec-fps">MP4</span>
+          <span class="rec-btn"><svg class="icon"><use href="#i-pause" /></svg></span>
+          <span class="rec-btn stop"><svg class="icon"><use href="#i-stop" /></svg></span>
+        </div>
+
+        <div class="video-result">
+          <div class="result-head"><i></i>录制完成</div>
+          <div class="result-meta">recording.mp4 · 800 × 500<br />12.4 MB · 00:18</div>
+          <div class="result-actions"><span>打开</span><span>保存</span><span>关闭</span></div>
+        </div>
+
+        <span class="stage-label blue video-chip-1">麦克风 + 系统音</span>
+        <span class="stage-label video-chip-2">暂停 / 继续</span>
+        <span class="video-note">实际格式取决于系统编码能力</span>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>最长 10 分钟 · 暂停继续 · 预览 / 保存</span></div>
+        <div class="progress"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+        <div class="page">07 / 08</div>
+      </footer>
+    </section>
+
+    <!-- 08 / QUIET -->
+    <section class="poster" id="p08">
+      <header class="header">
+        <div class="brand">
+          <img src="./assets/icon.png" alt="Pixmint" />
+          <div class="brand-copy">
+            <div class="brand-name">Pixmint</div>
+            <div class="brand-sub">WINDOWS 截图工具</div>
+          </div>
+        </div>
+        <div class="platform"><i class="platform-dot"></i> Windows 10 / 11</div>
+      </header>
+
+      <div class="eyebrow">07 · 安静常驻</div>
+      <h1>平时不打扰，<br />用时一按就到。</h1>
+      <p class="sub">
+        托盘常驻、全局快捷键、最近 30 张历史、开机自启。没有账号，也没有多余弹窗。
+      </p>
+      <div class="chips">
+        <span class="chip"><i class="chip-dot"></i>F1 可改键</span>
+        <span class="chip"><i class="chip-dot"></i>托盘常驻</span>
+        <span class="chip"><i class="chip-dot"></i>最近 30 张</span>
+      </div>
+
+      <div class="stage">
+        <div class="mini-window desk-window">
+          <div class="mini-bar">
+            <i class="mini-dot"></i><i class="mini-dot"></i><i class="mini-dot blue"></i>
+            <span class="mini-title">桌面 · 工作区</span>
+          </div>
+          <div class="desk-body">
+            <div class="desk-side"><div class="fake-line dark"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div></div>
+            <div class="desk-main"><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div><div class="fake-line"></div></div>
+          </div>
+        </div>
+
+        <div class="tray-menu">
+          <div class="tray-head">
+            <img src="./assets/icon.png" alt="" />
+            <div><b>Pixmint</b><span>截图、标注、识别、录制</span></div>
+          </div>
+          <div class="tray-row active"><span>截图</span><span class="shortcut">F1</span></div>
+          <div class="tray-row"><span>设置</span></div>
+          <div class="tray-row"><span>历史记录</span><span class="shortcut">30</span></div>
+          <div class="tray-sep"></div>
+          <div class="tray-row"><span>退出</span></div>
+        </div>
+
+        <div class="history-card">
+          <div class="history-head"><b>最近截图</b><span>最近 30 张</span></div>
+          <div class="history-strip">
+            <div class="history-thumb"></div>
+            <div class="history-thumb"></div>
+            <div class="history-thumb"></div>
+            <div class="history-thumb"></div>
+            <div class="history-thumb"></div>
+          </div>
+        </div>
+
+        <div class="setting-pill"><i></i> 开机自启 · 已开启</div>
+        <span class="stage-label blue quiet-chip-1">全局快捷键</span>
+        <span class="stage-label quiet-chip-2">无账号 · 无弹窗</span>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left"><span class="footer-line"></span><span>F1 可改键 · 托盘常驻 · 最近 30 张</span></div>
+        <div class="progress"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div>
+        <div class="page">08 / 08</div>
+      </footer>
+    </section>
+  </body>
+</html>

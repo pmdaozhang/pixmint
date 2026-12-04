@@ -1036,32 +1036,6 @@
   cursor: pointer;
 }
 
-.mosaic-brush-control {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 2px;
-  flex: none;
-}
-
-.mosaic-brush-dot {
-  width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  cursor: ew-resize;
-}
-
-.mosaic-brush-dot i {
-  display: block;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
 .range-value {
   min-width: 18px;
   font: 11px var(--mono);

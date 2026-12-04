@@ -440,6 +440,15 @@ export function PinApp(): JSX.Element {
                 onFontSizeChange={(size) =>
                   setOptions((previous) => ({ ...previous, fontSize: size }))
                 }
+                onWidthChange={(value) =>
+                  setOptions((previous) => {
+                    const key = previous.tool === 'shape' ? 'shape' : 'arrow'
+                    return { ...previous, widths: { ...previous.widths, [key]: value } }
+                  })
+                }
+                onMosaicBrushChange={(value) =>
+                  setOptions((previous) => ({ ...previous, mosaicBrushSize: value }))
+                }
               />
             )}
           </div>

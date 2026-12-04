@@ -33,6 +33,8 @@ import {
 import { layoutText } from '@shared/text-layout'
 import { drawAnnotation } from './annotation/draw'
 import {
+  MOSAIC_BRUSH_MAX,
+  MOSAIC_BRUSH_MIN,
   SPOTLIGHT_MASK_COLOR,
   type OverlayOptions
 } from './options'
@@ -48,6 +50,10 @@ export interface AnnotationCanvasHandle {
   shift(dx: number, dy: number): void
   shiftHistory(dx: number, dy: number): void
   cancelInteraction(): void
+  /** 箭头"点击起笔、再点落笔"进行中时返回 true */
+  hasPendingArrow(): boolean
+  /** 结束箭头落点状态（按 Esc 时调用），不留下任何标注 */
+  cancelPendingArrow(): void
 }
 
 interface Props {
@@ -65,6 +71,10 @@ interface Props {
   onTextOverflow?(): void
   /** 滚轮调节文字字号（14–60） */
   onFontSizeChange?(size: number): void
+  /** 滚轮调节矩形 / 箭头线条粗细（1–10，步长 0.5） */
+  onWidthChange?(value: number): void
+  /** 滚轮调节马赛克画笔大小（8–48，步长 2） */
+  onMosaicBrushChange?(value: number): void
   /** 双击空白区域（未命中任何标注）时触发，用于快速结束截图 */
   onEmptyDoubleClick?(): void
 }
@@ -92,6 +102,8 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
       onHistoryChange,
       onTextOverflow,
       onFontSizeChange,
+      onWidthChange,
+      onMosaicBrushChange,
       onEmptyDoubleClick
     },
     ref
@@ -177,6 +189,54 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
       }
     }
 
+    /**
+     * 在当前工具对应的标注里，找"最近画好的那一个"。
+     * - 矩形工具只管矩形 / 椭圆，箭头工具只管箭头：切换工具后滚轮改的是该工具刚画的形状，
+     *   不会被另一个工具画的形状抢走。
+     * - 只按时间找最近的一个，不按平铺顺序（矩形可能有多个子项，见 splitLayout）。
+     */
+    const lastShapeIndex = (): number => {
+      const wanted: Annotation['type'][] =
+        options.tool === 'shape' ? ['rect', 'ellipse'] : options.tool === 'arrow' ? ['arrow', 'pen'] : []
+      for (let i = annotationsRef.current.length - 1; i >= 0; i -= 1) {
+        if (wanted.includes(annotationsRef.current[i].type)) return i
+      }
+      return -1
+    }
+
+    /** 点到哪条线上就算哪条：用线条外侧再加几像素的容差，细线也容易对准。 */
+    const hitsAnnotation = (annotation: Annotation, point: Point): boolean => {
+      const bounds = annotationBounds(annotation)
+      const pad = 6 + (annotation.style?.lineW ?? 1)
+      return (
+        point.x >= bounds.x - pad &&
+        point.x <= bounds.x + bounds.width + pad &&
+        point.y >= bounds.y - pad &&
+        point.y <= bounds.y + bounds.height + pad
+      )
+    }
+
+    /**
+     * 滚轮要改的那个形状：
+     * 1. 鼠标停在某条矩形 / 箭头线上（或附近）→ 改这一条，画了好几个时指哪改哪；
+     * 2. 鼠标不在任何线上 → 改当前工具最近画的那一个。
+     * 只认当前工具能调的类型，避免矩形工具去改箭头。
+     */
+    const wheelTargetIndex = (point: Point | null): number => {
+      const wanted: Annotation['type'][] =
+        options.tool === 'shape' ? ['rect', 'ellipse'] : options.tool === 'arrow' ? ['arrow', 'pen'] : []
+      if (point && wanted.length) {
+        for (let i = annotationsRef.current.length - 1; i >= 0; i -= 1) {
+          const annotation = annotationsRef.current[i]
+          if (wanted.includes(annotation.type) && hitsAnnotation(annotation, point)) return i
+        }
+      }
+      return lastShapeIndex()
+    }
+
+    /** 最近一次滚轮改粗细之前的快照；连续滚动只压一次撤销，撤销回到改之前。 */
+    const widthUndoRef = useRef<Annotation[] | null>(null)
+
     const redraw = (): void => {
       const canvas = canvasRef.current
       const ctx = canvas?.getContext('2d')
@@ -259,7 +319,20 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
 
     const snapshot = (): Annotation[] => cloneAnnotations(annotationsRef.current)
 
+    /** 结束一段连续的滚轮调整：把改动前的状态压进撤销栈，让 Ctrl+Z 回到原粗细。 */
+    const commitWidthChange = (): void => {
+      const before = widthUndoRef.current
+      if (!before) return
+      widthUndoRef.current = null
+      historyRef.current.push(before)
+      if (historyRef.current.length > 60) historyRef.current.shift()
+      redoRef.current = []
+      notifyHistory()
+    }
+
     const pushHistory = (): void => {
+      // 新动作开始时结束上一段滚轮调整，把它记成一次可撤销的修改
+      commitWidthChange()
       historyRef.current.push(snapshot())
       if (historyRef.current.length > 60) historyRef.current.shift()
       redoRef.current = []
@@ -275,6 +348,7 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
     }
 
     const undo = (): void => {
+      widthUndoRef.current = null
       const previous = historyRef.current.pop()
       if (!previous) return
       redoRef.current.push(snapshot())
@@ -285,6 +359,7 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
     }
 
     const redo = (): void => {
+      widthUndoRef.current = null
       const next = redoRef.current.pop()
       if (!next) return
       historyRef.current.push(snapshot())
@@ -380,7 +455,14 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
         getCanvas: getExportCanvas,
         shift,
         shiftHistory,
-        cancelInteraction
+        cancelInteraction,
+        hasPendingArrow: () => pendingLineRef.current !== null,
+        cancelPendingArrow: () => {
+          if (!pendingLineRef.current) return
+          pendingLineRef.current = null
+          tempRef.current = null
+          redraw()
+        }
       }),
       []
     )
@@ -460,6 +542,8 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
       redraw()
     }, [selection.x, selection.y])
 
+    // 坐标统一用显示尺寸（CSS 像素）：画布内部按 dpr 放大、绘制时 setTransform(dpr…) 抵消，
+    // 注释数据里的坐标和选区都是 CSS 像素，这里不能再乘一次缩放比。
     const pointFromEvent = (event: ReactPointerEvent<HTMLCanvasElement>): Point => {
       const rect = event.currentTarget.getBoundingClientRect()
       return { x: event.clientX - rect.left, y: event.clientY - rect.top }
@@ -835,18 +919,67 @@ export const AnnotationCanvas = forwardRef<AnnotationCanvasHandle, Props>(
       if (next !== options.fontSize) onFontSizeChange?.(next)
     }
 
+    /**
+     * 滚轮直接调当前工具的"大小"，不再去工具条上拖圆点：
+     * 矩形 / 箭头调线宽，马赛克调画笔，文字调字号。
+     */
+    const changeByWheel = (wheelEvent: WheelEvent): void => {
+      const up = wheelEvent.deltaY < 0
+      if (options.tool === 'text') {
+        changeFontSize(up ? 2 : -2)
+        return
+      }
+      if (options.tool === 'shape' || options.tool === 'arrow') {
+        const key = options.tool
+        const next = Math.max(1, Math.min(10, options.widths[key] + (up ? 0.5 : -0.5)))
+        if (next === options.widths[key]) return
+        // 直接写进目标形状，下一个动作、继续画都不会把它改回去
+        const canvas = canvasRef.current
+        const rect = canvas?.getBoundingClientRect()
+        const point =
+          rect && rect.width > 0 && rect.height > 0
+            ? {
+                x: wheelEvent.clientX - rect.left,
+                y: wheelEvent.clientY - rect.top
+              }
+            : null
+        const index = wheelTargetIndex(point)
+        if (index >= 0) {
+          if (!widthUndoRef.current) widthUndoRef.current = snapshot()
+          annotationsRef.current = annotationsRef.current.map((annotation, i) =>
+            i === index ? { ...annotation, style: { ...annotation.style, lineW: next } } : annotation
+          )
+          redraw()
+        }
+        onWidthChange?.(next)
+        return
+      }
+      if (options.tool === 'mosaic' && options.mosaicMode === 'brush') {
+        const next = Math.max(
+          MOSAIC_BRUSH_MIN,
+          Math.min(MOSAIC_BRUSH_MAX, options.mosaicBrushSize + (up ? 2 : -2))
+        )
+        if (next !== options.mosaicBrushSize) onMosaicBrushChange?.(next)
+      }
+    }
+
     // React 的 onWheel 是 passive，无法 preventDefault；改用原生 non-passive 监听。
     useEffect(() => {
       const canvas = canvasRef.current
       if (!canvas) return
       const onWheel = (event: WheelEvent): void => {
-        if (options.tool !== 'text') return
+        const adjustable =
+          options.tool === 'text' ||
+          options.tool === 'shape' ||
+          options.tool === 'arrow' ||
+          (options.tool === 'mosaic' && options.mosaicMode === 'brush')
+        if (!adjustable) return
         event.preventDefault()
-        changeFontSize(event.deltaY < 0 ? 2 : -2)
+        changeByWheel(event)
       }
       canvas.addEventListener('wheel', onWheel, { passive: false })
       return () => canvas.removeEventListener('wheel', onWheel)
-    }, [options.tool, options.fontSize])
+    }, [options.tool, options.fontSize, options.widths, options.mosaicBrushSize, options.mosaicMode])
 
     useEffect(() => {
       const element = textInputRef.current

@@ -1,0 +1,1684 @@
+<title>Pixmint Glass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* ---------- design tokens ---------- */
+  :root {
+    --bg: #e9edfb;
+    --ink: #0b1020;
+    --ink-2: #5b6478;
+    --ink-3: #8a93a8;
+    --glass: rgba(255, 255, 255, 0.55);
+    --glass-2: rgba(255, 255, 255, 0.74);
+    --glass-3: rgba(255, 255, 255, 0.42);
+    --glass-border: rgba(255, 255, 255, 0.78);
+    --glass-edge: rgba(255, 255, 255, 0.95);
+    --glass-shadow: 0 30px 80px rgba(38, 50, 90, 0.22), 0 2px 8px rgba(38, 50, 90, 0.08);
+    --hover: rgba(15, 23, 42, 0.06);
+    --divider: rgba(15, 23, 42, 0.08);
+    --accent: #0a84ff;
+    --accent-soft: rgba(10, 132, 255, 0.12);
+    --green: #34c759;
+    --switch-off: rgba(120, 120, 128, 0.22);
+    --stage-dim: rgba(6, 10, 20, 0.44);
+    --toast-bg: rgba(18, 24, 38, 0.86);
+    --toast-ink: #ffffff;
+    --wall-base: #e7ecfb;
+    --wall-a: #b8c8ff;
+    --wall-b: #ffd6e7;
+    --wall-c: #b6f2e4;
+    --wall-d: #ffe4c2;
+    --wall-e: #cdd7ff;
+    --sheen: rgba(255, 255, 255, 0.75);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #070b14;
+      --ink: #f4f7ff;
+      --ink-2: #a7b0c6;
+      --ink-3: #727d95;
+      --glass: rgba(20, 26, 40, 0.52);
+      --glass-2: rgba(24, 31, 47, 0.72);
+      --glass-3: rgba(18, 24, 38, 0.4);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-edge: rgba(255, 255, 255, 0.26);
+      --glass-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.28);
+      --hover: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.1);
+      --accent: #409cff;
+      --accent-soft: rgba(64, 156, 255, 0.16);
+      --green: #32d74b;
+      --switch-off: rgba(120, 120, 128, 0.36);
+      --stage-dim: rgba(0, 0, 0, 0.55);
+      --toast-bg: rgba(245, 248, 255, 0.92);
+      --toast-ink: #0b1020;
+      --wall-base: #070b16;
+      --wall-a: #2a1e6b;
+      --wall-b: #0f4a63;
+      --wall-c: #5c1d55;
+      --wall-d: #101a3a;
+      --wall-e: #1b2a63;
+      --sheen: rgba(255, 255, 255, 0.18);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #070b14;
+    --ink: #f4f7ff;
+    --ink-2: #a7b0c6;
+    --ink-3: #727d95;
+    --glass: rgba(20, 26, 40, 0.52);
+    --glass-2: rgba(24, 31, 47, 0.72);
+    --glass-3: rgba(18, 24, 38, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-edge: rgba(255, 255, 255, 0.26);
+    --glass-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.28);
+    --hover: rgba(255, 255, 255, 0.09);
+    --divider: rgba(255, 255, 255, 0.1);
+    --accent: #409cff;
+    --accent-soft: rgba(64, 156, 255, 0.16);
+    --green: #32d74b;
+    --switch-off: rgba(120, 120, 128, 0.36);
+    --stage-dim: rgba(0, 0, 0, 0.55);
+    --toast-bg: rgba(245, 248, 255, 0.92);
+    --toast-ink: #0b1020;
+    --wall-base: #070b16;
+    --wall-a: #2a1e6b;
+    --wall-b: #0f4a63;
+    --wall-c: #5c1d55;
+    --wall-d: #101a3a;
+    --wall-e: #1b2a63;
+    --sheen: rgba(255, 255, 255, 0.18);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--wall-base);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: color 0.35s ease, background 0.35s ease;
+  }
+  button { font: inherit; color: inherit; }
+  svg { display: block; }
+  [hidden] { display: none !important; }
+
+  /* ---------- wallpaper ---------- */
+  .wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--wall-base);
+    transition: background 0.5s ease;
+  }
+  .wallpaper::before {
+    content: "";
+    position: absolute;
+    inset: -10%;
+    background:
+      radial-gradient(42% 52% at 16% 16%, var(--wall-a), transparent 70%),
+      radial-gradient(38% 46% at 84% 18%, var(--wall-b), transparent 70%),
+      radial-gradient(46% 56% at 76% 84%, var(--wall-c), transparent 72%),
+      radial-gradient(38% 46% at 18% 84%, var(--wall-d), transparent 70%),
+      radial-gradient(50% 60% at 50% 52%, var(--wall-e), transparent 75%);
+    filter: blur(38px) saturate(130%);
+    opacity: 0.95;
+    transition: opacity 0.5s ease;
+  }
+  .wallpaper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.08));
+    pointer-events: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .wallpaper::after {
+      background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.35));
+    }
+  }
+  :root[data-theme="dark"] .wallpaper::after {
+    background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.35));
+  }
+
+  /* ---------- shell ---------- */
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 26px 46px;
+  }
+
+  .glass {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+      var(--glass-shadow);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px 10px 14px;
+    border-radius: 24px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.5), transparent 42%),
+      linear-gradient(135deg, #4f8dff, #8b5cf6 55%, #ec4899);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 6px 16px rgba(79, 141, 255, 0.35);
+  }
+  .brand-mark svg { width: 20px; height: 20px; }
+  .brand-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .brand-text strong {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .brand-text small {
+    font-size: 10.5px;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .topbar-spacer { flex: 1; }
+
+  .segmented {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 15px;
+    background: var(--glass-3);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+  .seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    width: 0;
+    border-radius: 12px;
+    background: var(--glass-2);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12), inset 0 1px 0 var(--glass-edge);
+    transition: transform 0.5s cubic-bezier(0.34, 1.35, 0.64, 1), width 0.5s cubic-bezier(0.34, 1.35, 0.64, 1);
+    pointer-events: none;
+  }
+  .segmented button {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    background: transparent;
+    padding: 7px 16px;
+    border-radius: 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .segmented button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+  .segmented button:active { transform: scale(0.95); }
+  .segmented.small { border-radius: 13px; padding: 2px; }
+  .segmented.small button { padding: 5px 11px; font-size: 12px; }
+  .segmented.small .seg-thumb { top: 2px; bottom: 2px; border-radius: 11px; }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-3);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+  }
+  .icon-btn:hover { background: var(--glass-2); }
+  .icon-btn:active { transform: scale(0.9); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .i-sun { display: none; }
+  :root[data-theme="dark"] .i-sun { display: block; }
+  :root[data-theme="dark"] .i-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .i-sun { display: block; }
+    :root:not([data-theme="light"]) .i-moon { display: none; }
+  }
+
+  /* ---------- scenes ---------- */
+  main { margin-top: 20px; }
+  .scene.enter { animation: scene-in 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes scene-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ---------- capture scene ---------- */
+  .capture-shell {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    background: #0b1020;
+    touch-action: none;
+    cursor: crosshair;
+    isolation: isolate;
+  }
+  #desktop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .dim { position: absolute; background: var(--stage-dim); pointer-events: none; transition: backdrop-filter 0.3s ease; }
+  .capture-shell.soft-dim .dim {
+    background: color-mix(in srgb, var(--stage-dim) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    backdrop-filter: blur(16px) saturate(130%);
+  }
+  .dim.p-top { top: 0; left: 0; right: 0; }
+  .dim.p-left { left: 0; }
+  .dim.p-right { right: 0; }
+  .dim.p-bottom { bottom: 0; left: 0; right: 0; }
+
+  .selection {
+    position: absolute;
+    border: 1.5px solid rgba(255, 255, 255, 0.96);
+    border-radius: 9px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 0 28px rgba(10, 132, 255, 0.35);
+    pointer-events: none;
+  }
+  .sel-size {
+    position: absolute;
+    left: 0;
+    top: -26px;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(10, 14, 22, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .handle {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  .handle.tl { left: -5px; top: -5px; }
+  .handle.tr { right: -5px; top: -5px; }
+  .handle.bl { left: -5px; bottom: -5px; }
+  .handle.br { right: -5px; bottom: -5px; }
+
+  .capture-hint {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 12px;
+    font-size: 11.5px;
+    color: var(--ink);
+    background: var(--glass-2);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 6px 18px rgba(15, 23, 42, 0.12);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    pointer-events: none;
+    z-index: 6;
+  }
+  .capture-hint .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.18);
+  }
+
+  /* toolbar */
+  .toolbar {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 7px;
+    border-radius: 19px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+    transition: opacity 0.28s ease, transform 0.45s cubic-bezier(0.34, 1.45, 0.64, 1);
+    pointer-events: none;
+    z-index: 7;
+  }
+  .toolbar.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .tool-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+  }
+  .tool-btn svg { width: 17px; height: 17px; }
+  .tool-btn:hover { background: var(--hover); }
+  .tool-btn:active { transform: scale(0.88); }
+  .tool-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(10, 132, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .tool-divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    background: var(--divider);
+  }
+  .toolbar .primary {
+    height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(10, 132, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+  }
+  .toolbar .primary:hover { filter: brightness(1.06); }
+  .toolbar .primary:active { transform: scale(0.93); }
+
+  /* magnifier */
+  .magnifier {
+    position: absolute;
+    width: 250px;
+    border-radius: 20px;
+    overflow: hidden;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.34, 1.45, 0.64, 1);
+    pointer-events: none;
+    z-index: 8;
+  }
+  .magnifier.show { opacity: 1; transform: none; }
+  .mag-zoom-wrap {
+    padding: 5px 5px 0;
+  }
+  .mag-zoom {
+    display: block;
+    width: 240px;
+    height: 120px;
+    border-radius: 14px;
+    background: #fff;
+    image-rendering: pixelated;
+  }
+  .mag-info {
+    padding: 7px 10px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .mag-coords { font-size: 12.5px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+  .magnifier.hide-coords .mag-coords { display: none; }
+  .mag-color { display: flex; align-items: center; gap: 6px; }
+  .mag-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(127, 127, 127, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    background: #000;
+  }
+  .mag-value { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mag-hint { font-size: 11.5px; color: var(--ink-2); white-space: nowrap; }
+
+  /* ---------- settings scene ---------- */
+  .settings {
+    width: min(720px, 100%);
+    margin: 0 auto;
+    border-radius: 30px;
+    padding: 22px 20px 20px;
+  }
+  .settings-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 2px 6px 2px; }
+  .settings-head h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+  .settings-head p { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  .ver {
+    font-size: 11px;
+    color: var(--ink-3);
+    padding: 5px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--divider);
+    background: var(--glass-3);
+    white-space: nowrap;
+  }
+  .group { margin-top: 18px; }
+  .group-title {
+    padding: 0 14px 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .list {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--glass-2);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .row-label strong { font-size: 14px; font-weight: 500; letter-spacing: -0.005em; }
+  .row-label span { font-size: 11.5px; color: var(--ink-2); }
+  .row-end { display: flex; align-items: center; gap: 8px; color: var(--ink-3); flex: 0 0 auto; }
+  .row-end .chev { width: 14px; height: 14px; }
+  .kbd {
+    min-width: 30px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--divider);
+    background: var(--glass-3);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 1px 0 rgba(255, 255, 255, 0.5);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .switch {
+    position: relative;
+    width: 50px;
+    height: 30px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 999px;
+    background: var(--switch-off);
+    cursor: pointer;
+    transition: background 0.3s ease;
+    padding: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 1px 1px rgba(0, 0, 0, 0.08);
+    transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+  .switch.on { background: var(--green); }
+  .switch.on::after { transform: translateX(20px); }
+  .switch:active::after { width: 28px; }
+
+  .slider-wrap { display: flex; align-items: center; gap: 10px; }
+  .slider-value {
+    min-width: 34px;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 132px;
+    height: 28px;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--p, 50%), var(--switch-off) var(--p, 50%), var(--switch-off) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), 0 1px 1px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease;
+  }
+  input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.08); }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--switch-off);
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+  }
+
+  /* ---------- toast ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(26px, env(safe-area-inset-bottom, 0px) + 18px);
+    transform: translate(-50%, 18px) scale(0.96);
+    padding: 9px 15px;
+    border-radius: 999px;
+    background: var(--toast-bg);
+    color: var(--toast-ink);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.4s cubic-bezier(0.34, 1.45, 0.64, 1);
+    z-index: 20;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 760px) {
+    .app { padding-block: 16px 30px; }
+    .topbar { flex-wrap: wrap; gap: 10px; padding: 10px 12px; }
+    .topbar .segmented { order: 3; width: 100%; justify-content: stretch; }
+    .topbar .segmented button { flex: 1; }
+    .topbar-spacer { display: none; }
+    .brand { flex: 1; }
+    .capture-shell { aspect-ratio: 4 / 3; border-radius: 24px; }
+    .capture-hint { left: 10px; top: 10px; font-size: 10.5px; padding: 6px 9px; }
+    .magnifier { width: 214px; }
+    .mag-zoom { width: 204px; height: 102px; }
+    .toolbar { gap: 1px; padding: 6px; border-radius: 16px; max-width: calc(100% - 16px); }
+    .tool-btn { width: 30px; height: 30px; border-radius: 9px; }
+    .tool-btn svg { width: 15px; height: 15px; }
+    .toolbar .primary { height: 30px; padding: 0 10px; font-size: 11px; border-radius: 9px; }
+    .toolbar .optional { display: none; }
+    .settings { border-radius: 24px; padding: 18px 14px 16px; }
+    .settings-head h1 { font-size: 22px; }
+    .row { padding: 9px 12px; }
+    .row-label strong { font-size: 13.5px; }
+    input[type="range"] { width: 104px; }
+  }
+  @media (max-width: 480px) {
+    .brand-text small { display: none; }
+    .capture-shell { aspect-ratio: 3 / 4; }
+    .toolbar {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 2px;
+      max-width: calc(100% - 12px);
+    }
+    .toolbar .hide-sm,
+    .toolbar .hide-xs,
+    .toolbar .divider-extra { display: none; }
+    .magnifier { width: 196px; }
+    .mag-zoom { width: 186px; height: 94px; }
+    .mag-hint { font-size: 10.5px; }
+    .settings-head { align-items: flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M7 4H5.5A1.5 1.5 0 0 0 4 5.5V7M17 4h1.5A1.5 1.5 0 0 1 20 5.5V7M7 20H5.5A1.5 1.5 0 0 1 4 18.5V17M17 20h1.5a1.5 1.5 0 0 0 1.5-1.5V17"/>
+      <circle cx="12" cy="12" r="3.2"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/>
+    </symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5.5" width="16" height="13" rx="2.4"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 19 19 5M12.5 5H19v6.5"/>
+    </symbol>
+    <symbol id="i-mosaic" viewBox="0 0 24 24" fill="currentColor">
+      <rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/>
+      <rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/>
+      <rect x="4" y="16" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/>
+    </symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M5 6h14M12 6v12M9 18h6"/>
+    </symbol>
+    <symbol id="i-seq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/><path d="M12 8.5v7M10 10l2-1.5"/>
+    </symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8.5 8H14a4.5 4.5 0 0 1 0 9H9"/><path d="M11 5 8 8l3 3"/>
+    </symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15.5 8H10a4.5 4.5 0 0 0 0 9h5"/><path d="m13 5 3 3-3 3"/>
+    </symbol>
+    <symbol id="i-ocr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/>
+      <path d="M8 9h8M8 12h5M8 15h7"/>
+    </symbol>
+    <symbol id="i-translate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.4 2.4 3.6 5.2 3.6 8S14.4 17.6 12 20c-2.4-2.4-3.6-5.2-3.6-8S9.6 6.4 12 4Z"/>
+    </symbol>
+    <symbol id="i-gif" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M8 10v4M8 10h2.2M8 12h1.8M13 14v-4h2.5M18 10v4"/>
+    </symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="6" width="12.5" height="12" rx="2.5"/><path d="m16 10.5 4.5-2.5v8L16 13.5"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 4 6 6M14.5 3.5l6 6-2.5 2.5-1-.5-3.6 3.6.3 4.1-1.2 1.2-3.2-4.7-4.7-3.2 1.2-1.2 4.1.3L13 8l-.5-1 2-3.5Z"/>
+    </symbol>
+    <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 4v10M8 10l4 4 4-4M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="8" y="8" width="11" height="11" rx="2.4"/><path d="M16 8V6.5A1.5 1.5 0 0 0 14.5 5h-9A1.5 1.5 0 0 0 4 6.5v9A1.5 1.5 0 0 0 5.5 17H8"/>
+    </symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m9 6 6 6-6 6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wallpaper" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar glass">
+    <div class="brand">
+      <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>
+      <span class="brand-text">
+        <strong>Pixmint</strong>
+        <small>iOS Glass 概念稿</small>
+      </span>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <nav class="segmented" id="scene-switch" role="tablist" aria-label="界面切换">
+      <span class="seg-thumb" aria-hidden="true"></span>
+      <button role="tab" aria-selected="true" data-scene="capture">截图</button>
+      <button role="tab" aria-selected="false" data-scene="settings">设置</button>
+    </nav>
+
+    <button class="icon-btn" id="theme-btn" aria-label="切换浅色 / 深色">
+      <svg class="i-moon"><use href="#i-moon"/></svg>
+      <svg class="i-sun"><use href="#i-sun"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="scene" id="scene-capture">
+      <div class="capture-shell" id="shell">
+        <canvas id="desktop"></canvas>
+
+        <div class="dim p-top" data-dim="top"></div>
+        <div class="dim p-left" data-dim="left"></div>
+        <div class="dim p-right" data-dim="right"></div>
+        <div class="dim p-bottom" data-dim="bottom"></div>
+
+        <div class="capture-hint"><span class="dot"></span>拖拽框选 · 移动查看放大镜</div>
+
+        <div class="selection" id="selection">
+          <span class="sel-size" id="sel-size">0 × 0</span>
+          <span class="handle tl"></span><span class="handle tr"></span>
+          <span class="handle bl"></span><span class="handle br"></span>
+        </div>
+
+        <div class="toolbar glass" id="toolbar" role="toolbar" aria-label="截图工具">
+          <button class="tool-btn active" data-tool="shape" title="矩形 / 椭圆" aria-label="矩形或椭圆"><svg><use href="#i-shape"/></svg></button>
+          <button class="tool-btn" data-tool="arrow" title="线条 / 箭头" aria-label="线条或箭头"><svg><use href="#i-arrow"/></svg></button>
+          <button class="tool-btn" data-tool="mosaic" title="马赛克" aria-label="马赛克"><svg><use href="#i-mosaic"/></svg></button>
+          <button class="tool-btn" data-tool="text" title="文字" aria-label="文字"><svg><use href="#i-text"/></svg></button>
+          <button class="tool-btn" data-tool="seq" title="序号" aria-label="序号"><svg><use href="#i-seq"/></svg></button>
+          <span class="tool-divider"></span>
+          <button class="tool-btn" data-toast="已撤销" title="撤销" aria-label="撤销"><svg><use href="#i-undo"/></svg></button>
+          <button class="tool-btn" data-toast="已重做" title="重做" aria-label="重做"><svg><use href="#i-redo"/></svg></button>
+          <span class="tool-divider divider-extra"></span>
+          <button class="tool-btn optional" data-toast="正在识别选区文字…" title="识别文字" aria-label="识别文字"><svg><use href="#i-ocr"/></svg></button>
+          <button class="tool-btn optional" data-toast="正在翻译选区文字…" title="识别并翻译" aria-label="识别并翻译"><svg><use href="#i-translate"/></svg></button>
+          <button class="tool-btn hide-sm" data-toast="GIF 录制准备中" title="录制 GIF" aria-label="录制 GIF"><svg><use href="#i-gif"/></svg></button>
+          <button class="tool-btn hide-sm" data-toast="视频录制准备中" title="录制视频" aria-label="录制视频"><svg><use href="#i-video"/></svg></button>
+          <span class="tool-divider divider-extra"></span>
+          <button class="tool-btn hide-xs" id="close-btn" title="关闭" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+          <button class="tool-btn" data-toast="已钉到桌面" title="钉图" aria-label="钉图"><svg><use href="#i-pin"/></svg></button>
+          <button class="tool-btn" data-toast="已保存到图片" title="保存" aria-label="保存"><svg><use href="#i-save"/></svg></button>
+          <button class="primary" id="copy-btn">复制</button>
+        </div>
+
+        <div class="magnifier glass" id="magnifier">
+          <div class="mag-zoom-wrap"><canvas class="mag-zoom" id="zoom"></canvas></div>
+          <div class="mag-info">
+            <div class="mag-coords" id="mag-coords">(0 , 0)</div>
+            <div class="mag-color">
+              <span class="mag-swatch" id="mag-swatch"></span>
+              <span class="mag-value" id="mag-value">--</span>
+            </div>
+            <div class="mag-hint">按 C 复制颜色值</div>
+            <div class="mag-hint">按 Shift 切换 RGB/HEX</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scene" id="scene-settings" hidden>
+      <div class="settings glass">
+        <div class="settings-head">
+          <div>
+            <h1>设置</h1>
+            <p>让 Pixmint 更贴合你的工作方式。</p>
+          </div>
+          <span class="ver">0.8.8 · Glass</span>
+        </div>
+
+        <div class="group">
+          <div class="group-title">通用</div>
+          <div class="list">
+            <div class="row">
+              <div class="row-label"><strong>开机启动</strong><span>登录 Windows 后在后台待命</span></div>
+              <div class="row-end"><button class="switch on" role="switch" aria-checked="true" aria-label="开机启动"></button></div>
+            </div>
+            <div class="row">
+              <div class="row-label"><strong>截图快捷键</strong><span>任意界面按下即可开始框选</span></div>
+              <div class="row-end"><span class="kbd">F1</span></div>
+            </div>
+            <div class="row">
+              <div class="row-label"><strong>语言</strong><span>界面文案与提示</span></div>
+              <div class="row-end">
+                <nav class="segmented small" data-select="language" aria-label="语言">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button aria-selected="true">中文</button>
+                  <button aria-selected="false">English</button>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">截图</div>
+          <div class="list">
+            <div class="row">
+              <div class="row-label"><strong>放大镜倍率</strong><span>移动鼠标时显示的像素比例</span></div>
+              <div class="row-end slider-wrap">
+                <input id="zoom-range" type="range" min="6" max="14" step="1" value="10" aria-label="放大镜倍率">
+                <span class="slider-value" id="zoom-value">10×</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-label"><strong>显示像素坐标</strong><span>在放大镜里显示当前像素位置</span></div>
+              <div class="row-end"><button class="switch on" id="coords-switch" role="switch" aria-checked="true" aria-label="显示像素坐标"></button></div>
+            </div>
+            <div class="row">
+              <div class="row-label"><strong>柔光遮罩</strong><span>框选外的区域使用玻璃模糊</span></div>
+              <div class="row-end"><button class="switch" id="soft-dim-switch" role="switch" aria-checked="false" aria-label="柔光遮罩"></button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">外观</div>
+          <div class="list">
+            <div class="row">
+              <div class="row-label"><strong>主题</strong><span>跟随系统或固定浅色 / 深色</span></div>
+              <div class="row-end">
+                <nav class="segmented small" data-select="theme" aria-label="主题">
+                  <span class="seg-thumb" aria-hidden="true"></span>
+                  <button data-theme-choice="light" aria-selected="false">浅色</button>
+                  <button data-theme-choice="dark" aria-selected="false">深色</button>
+                  <button data-theme-choice="system" aria-selected="true">跟随</button>
+                </nav>
+              </div>
+            </div>
+            <div class="row">
+              <div class="row-label"><strong>检查更新</strong><span>当前已是最新版本</span></div>
+              <div class="row-end"><svg class="chev"><use href="#i-chev"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  (() => {
+    'use strict';
+
+    const root = document.documentElement;
+    const shell = document.getElementById('shell');
+    const desktop = document.getElementById('desktop');
+    const zoomCanvas = document.getElementById('zoom');
+    const selectionEl = document.getElementById('selection');
+    const selSize = document.getElementById('sel-size');
+    const toolbar = document.getElementById('toolbar');
+    const magnifier = document.getElementById('magnifier');
+    const magCoords = document.getElementById('mag-coords');
+    const magValue = document.getElementById('mag-value');
+    const magSwatch = document.getElementById('mag-swatch');
+    const toastEl = document.getElementById('toast');
+    const themeBtn = document.getElementById('theme-btn');
+    const zoomRange = document.getElementById('zoom-range');
+    const zoomValue = document.getElementById('zoom-value');
+
+    const DPR = Math.min(2, window.devicePixelRatio || 1);
+    const state = {
+      theme: 'system',
+      resolvedTheme: 'light',
+      colorMode: 'rgb',
+      zoom: 10,
+      selection: null,
+      drag: null,
+      pointer: null,
+      lastColor: null,
+      snapshot: null,
+      toastTimer: 0
+    };
+
+    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    /* ---------- small helpers ---------- */
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const width = Math.max(0, w);
+      const height = Math.max(0, h);
+      const radius = Math.max(0, Math.min(typeof r === 'number' ? r : 0, width / 2, height / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand('copy');
+          area.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    /* ---------- theme ---------- */
+    function resolveTheme() {
+      if (state.theme === 'system') return darkQuery.matches ? 'dark' : 'light';
+      return state.theme;
+    }
+
+    function applyTheme(mode, fromControl = false) {
+      state.theme = mode;
+      if (mode === 'system') delete root.dataset.theme;
+      else root.dataset.theme = mode;
+      state.resolvedTheme = resolveTheme();
+      syncThemeControls(fromControl);
+      drawDesktop();
+      repaintMagnifier();
+    }
+
+    function syncThemeControls(skip) {
+      const buttons = document.querySelectorAll('[data-theme-choice]');
+      buttons.forEach((button) => {
+        const isActive = button.dataset.themeChoice === state.theme;
+        button.setAttribute('aria-selected', String(isActive));
+      });
+      const themeSeg = document.querySelector('[data-select="theme"]');
+      if (themeSeg) moveThumb(themeSeg);
+      themeBtn.setAttribute(
+        'aria-label',
+        state.resolvedTheme === 'dark' ? '切换到浅色模式' : '切换到深色模式'
+      );
+      if (skip) return;
+    }
+
+    function toggleTheme() {
+      applyTheme(state.resolvedTheme === 'dark' ? 'light' : 'dark');
+      showToast(state.resolvedTheme === 'dark' ? '已切换到深色' : '已切换到浅色');
+    }
+
+    themeBtn.addEventListener('click', toggleTheme);
+    darkQuery.addEventListener('change', () => {
+      if (state.theme !== 'system') return;
+      state.resolvedTheme = resolveTheme();
+      drawDesktop();
+      repaintMagnifier();
+    });
+
+    /* ---------- segmented controls ---------- */
+    function moveThumb(container) {
+      const thumb = container.querySelector('.seg-thumb');
+      const active = container.querySelector('[aria-selected="true"]');
+      if (!thumb || !active) return;
+      const pad = parseFloat(getComputedStyle(container).paddingLeft) || 0;
+      thumb.style.width = active.offsetWidth + 'px';
+      thumb.style.transform = 'translateX(' + (active.offsetLeft - pad) + 'px)';
+    }
+
+    function initSegmented(container, onChange) {
+      const buttons = Array.from(container.querySelectorAll('button'));
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          buttons.forEach((item) => item.setAttribute('aria-selected', String(item === button)));
+          moveThumb(container);
+          if (onChange) onChange(button, buttons.indexOf(button));
+        });
+      });
+      requestAnimationFrame(() => moveThumb(container));
+    }
+
+    const sceneSwitch = document.getElementById('scene-switch');
+    initSegmented(sceneSwitch, (button) => switchScene(button.dataset.scene));
+
+    function switchScene(name) {
+      const capture = document.getElementById('scene-capture');
+      const settings = document.getElementById('scene-settings');
+      const target = name === 'settings' ? settings : capture;
+      const other = name === 'settings' ? capture : settings;
+      if (!target.hidden) return;
+      other.hidden = true;
+      target.hidden = false;
+      target.classList.remove('enter');
+      void target.offsetWidth;
+      target.classList.add('enter');
+      if (name === 'capture') {
+        requestAnimationFrame(() => {
+          resizeDesktop();
+          layoutSelection();
+        });
+      }
+    }
+
+    /* ---------- desktop canvas ---------- */
+    let cssWidth = 0;
+    let cssHeight = 0;
+
+    function resizeDesktop() {
+      const rect = shell.getBoundingClientRect();
+      cssWidth = Math.max(1, Math.round(rect.width));
+      cssHeight = Math.max(1, Math.round(rect.height));
+      desktop.width = Math.round(cssWidth * DPR);
+      desktop.height = Math.round(cssHeight * DPR);
+      state.snapshot = null;
+      drawDesktop();
+    }
+
+    function drawDesktop() {
+      if (!desktop.width) return;
+      const w = cssWidth;
+      const h = cssHeight;
+      if (w <= 0 || h <= 0) return;
+      const ctx = desktop.getContext('2d');
+      const dark = state.resolvedTheme === 'dark';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const base = ctx.createLinearGradient(0, 0, w, h);
+      if (dark) {
+        base.addColorStop(0, '#0a1226');
+        base.addColorStop(0.5, '#132447');
+        base.addColorStop(1, '#2a1540');
+      } else {
+        base.addColorStop(0, '#d9e5ff');
+        base.addColorStop(0.52, '#f0e9ff');
+        base.addColorStop(1, '#ffe9df');
+      }
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, w, h);
+
+      const glow = (cx, cy, radius, color) => {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      };
+      glow(w * 0.22, h * 0.2, w * 0.46, dark ? 'rgba(74,116,255,0.32)' : 'rgba(122,160,255,0.55)');
+      glow(w * 0.86, h * 0.78, w * 0.42, dark ? 'rgba(190,70,160,0.22)' : 'rgba(255,164,206,0.5)');
+      glow(w * 0.6, h * 0.1, w * 0.3, dark ? 'rgba(30,190,170,0.14)' : 'rgba(120,235,210,0.35)');
+
+      // window
+      const win = { x: w * 0.09, y: h * 0.12, w: w * 0.82, h: h * 0.76, r: 22 };
+      ctx.save();
+      ctx.shadowColor = dark ? 'rgba(0,0,0,0.55)' : 'rgba(46,62,110,0.22)';
+      ctx.shadowBlur = 42;
+      ctx.shadowOffsetY = 20;
+      roundRect(ctx, win.x, win.y, win.w, win.h, win.r);
+      ctx.fillStyle = dark ? 'rgba(15,21,36,0.94)' : 'rgba(255,255,255,0.94)';
+      ctx.fill();
+      ctx.restore();
+
+      // title bar
+      ctx.save();
+      roundRect(ctx, win.x, win.y, win.w, 44, win.r);
+      ctx.clip();
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.045)' : 'rgba(15,23,42,0.035)';
+      ctx.fillRect(win.x, win.y, win.w, 44);
+      ctx.restore();
+      const dots = ['#ff5f57', '#febc2e', '#28c840'];
+      dots.forEach((color, index) => {
+        ctx.beginPath();
+        ctx.arc(win.x + 20 + index * 17, win.y + 22, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      });
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.06)';
+      roundRect(ctx, win.x + win.w / 2 - 90, win.y + 12, 180, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.32)' : 'rgba(15,23,42,0.34)';
+      ctx.font = '500 10px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('field-notes.pixmint.app', win.x + win.w / 2, win.y + 26);
+      ctx.textAlign = 'left';
+
+      // sidebar
+      const side = { x: win.x, y: win.y + 44, w: win.w * 0.23, h: win.h - 44 };
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.028)' : 'rgba(15,23,42,0.025)';
+      ctx.fillRect(side.x, side.y, side.w, side.h);
+      const itemColor = dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.1)';
+      const activeColor = dark ? 'rgba(255,255,255,0.2)' : 'rgba(10,132,255,0.14)';
+      for (let i = 0; i < 5; i += 1) {
+        const y = side.y + 26 + i * 38;
+        if (i === 1) {
+          roundRect(ctx, side.x + 14, y - 10, side.w - 28, 28, 8);
+          ctx.fillStyle = activeColor;
+          ctx.fill();
+        }
+        ctx.fillStyle = i === 1 ? (dark ? '#cfd8ff' : '#0a5ae0') : itemColor;
+        roundRect(ctx, side.x + 24, y - 3, side.w - 60, 8, 4);
+        ctx.fill();
+      }
+
+      // content
+      const cx = win.x + side.w + 30;
+      const cy = win.y + 44 + 28;
+      const cw = win.w - side.w - 60;
+      ctx.fillStyle = dark ? '#8ea0c8' : '#6b7690';
+      ctx.font = '600 10px Inter, system-ui, sans-serif';
+      ctx.fillText('PRODUCT NOTES · 2026', cx, cy);
+      ctx.fillStyle = dark ? '#f1f5ff' : '#0d1424';
+      ctx.font = '700 26px Inter, system-ui, sans-serif';
+      ctx.fillText('Field Notes', cx, cy + 30);
+      ctx.fillStyle = dark ? '#a7b2c8' : '#5f6a80';
+      ctx.font = '400 12px Inter, system-ui, sans-serif';
+      ctx.fillText('A quiet place for the details that matter.', cx, cy + 50);
+
+      // hero card
+      const hero = { x: cx, y: cy + 68, w: cw, h: h * 0.24 };
+      const heroGrad = ctx.createLinearGradient(hero.x, hero.y, hero.x + hero.w, hero.y + hero.h);
+      if (dark) {
+        heroGrad.addColorStop(0, '#33417c');
+        heroGrad.addColorStop(0.55, '#5c3a7a');
+        heroGrad.addColorStop(1, '#8c3f63');
+      } else {
+        heroGrad.addColorStop(0, '#a8c0ff');
+        heroGrad.addColorStop(0.55, '#d9b8ff');
+        heroGrad.addColorStop(1, '#ffc4d9');
+      }
+      roundRect(ctx, hero.x, hero.y, hero.w, hero.h, 16);
+      ctx.fillStyle = heroGrad;
+      ctx.fill();
+      ctx.save();
+      roundRect(ctx, hero.x, hero.y, hero.w, hero.h, 16);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.beginPath();
+      ctx.arc(hero.x + hero.w - 46, hero.y + 34, 60, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(hero.x + hero.w - 100, hero.y + hero.h - 10, 70, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.font = '600 13px Inter, system-ui, sans-serif';
+      ctx.fillText('Spring collection', hero.x + 18, hero.y + 27);
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.font = '400 11px Inter, system-ui, sans-serif';
+      ctx.fillText('12 new notes · updated 2h ago', hero.x + 18, hero.y + 45);
+
+      // body text lines
+      const lineColor = dark ? 'rgba(255,255,255,0.14)' : 'rgba(15,23,42,0.11)';
+      const lineX = cx;
+      let lineY = hero.y + hero.h + 24;
+      const widths = [0.9, 0.72, 0.84, 0.5];
+      widths.forEach((ratio) => {
+        ctx.fillStyle = lineColor;
+        roundRect(ctx, lineX, lineY, cw * ratio, 7, 3.5);
+        ctx.fill();
+        lineY += 17;
+      });
+
+      // card row
+      const cardY = lineY + 10;
+      const cardW = (cw - 24) / 3;
+      for (let i = 0; i < 3; i += 1) {
+        const x = cx + i * (cardW + 12);
+        roundRect(ctx, x, cardY, cardW, h * 0.13, 12);
+        ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(15,23,42,0.035)';
+        ctx.fill();
+        ctx.strokeStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.06)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = i === 0 ? (dark ? '#8fa4ff' : '#4f6ef7') : lineColor;
+        roundRect(ctx, x + 12, cardY + 12, cardW * 0.4, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = lineColor;
+        roundRect(ctx, x + 12, cardY + 28, cardW * 0.68, 6, 3);
+        ctx.fill();
+        roundRect(ctx, x + 12, cardY + 42, cardW * 0.5, 6, 3);
+        ctx.fill();
+      }
+
+      // dock
+      const dockW = 214;
+      const dockH = 46;
+      const dockX = w / 2 - dockW / 2;
+      const dockY = win.y + win.h - dockH - 14;
+      roundRect(ctx, dockX, dockY, dockW, dockH, 16);
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.55)';
+      ctx.fill();
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.8)';
+      ctx.stroke();
+      const dockColors = ['#4f8dff', '#8b5cf6', '#ec4899', '#22c55e', '#f59e0b', '#06b6d4'];
+      dockColors.forEach((color, index) => {
+        roundRect(ctx, dockX + 12 + index * 32, dockY + 11, 24, 24, 8);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        roundRect(ctx, dockX + 12 + index * 32 + 5, dockY + 11 + 5, 10, 6, 3);
+        ctx.fill();
+      });
+
+      state.snapshot = null;
+      repaintMagnifier();
+    }
+
+    function getSnapshot() {
+      if (state.snapshot) return state.snapshot;
+      try {
+        state.snapshot = desktop.getContext('2d').getImageData(0, 0, desktop.width, desktop.height);
+      } catch {
+        state.snapshot = null;
+      }
+      return state.snapshot;
+    }
+
+    /* ---------- selection / dim / toolbar ---------- */
+    function selectionRect() {
+      return state.selection;
+    }
+
+    function setSelection(rect) {
+      state.selection = rect;
+      layoutSelection();
+    }
+
+    function layoutSelection() {
+      const s = state.selection;
+      if (!s) {
+        selectionEl.style.display = 'none';
+        toolbar.classList.remove('show');
+        document.querySelectorAll('[data-dim]').forEach((panel) => {
+          panel.style.width = '0px';
+          panel.style.height = '0px';
+        });
+        return;
+      }
+      const w = cssWidth;
+      const h = cssHeight;
+      selectionEl.style.display = 'block';
+      selectionEl.style.left = s.x + 'px';
+      selectionEl.style.top = s.y + 'px';
+      selectionEl.style.width = s.w + 'px';
+      selectionEl.style.height = s.h + 'px';
+      if (selSize) {
+        selSize.textContent = Math.round(s.w) + ' × ' + Math.round(s.h);
+      }
+
+      const top = document.querySelector('[data-dim="top"]');
+      const left = document.querySelector('[data-dim="left"]');
+      const right = document.querySelector('[data-dim="right"]');
+      const bottom = document.querySelector('[data-dim="bottom"]');
+      top.style.left = '0px';
+      top.style.top = '0px';
+      top.style.width = w + 'px';
+      top.style.height = Math.max(0, s.y) + 'px';
+      left.style.left = '0px';
+      left.style.top = s.y + 'px';
+      left.style.width = Math.max(0, s.x) + 'px';
+      left.style.height = s.h + 'px';
+      right.style.left = s.x + s.w + 'px';
+      right.style.top = s.y + 'px';
+      right.style.width = Math.max(0, w - s.x - s.w) + 'px';
+      right.style.height = s.h + 'px';
+      bottom.style.left = '0px';
+      bottom.style.top = s.y + s.h + 'px';
+      bottom.style.width = w + 'px';
+      bottom.style.height = Math.max(0, h - s.y - s.h) + 'px';
+
+      positionToolbar();
+    }
+
+    function positionToolbar() {
+      const s = state.selection;
+      if (!s) return;
+      toolbar.classList.add('show');
+      const toolW = toolbar.offsetWidth || 520;
+      const toolH = toolbar.offsetHeight || 48;
+      let left = s.x + s.w - toolW;
+      if (toolW > cssWidth - 20) {
+        left = 10;
+      } else {
+        left = clamp(left, 10, cssWidth - toolW - 10);
+      }
+      let top = s.y + s.h + 14;
+      if (top + toolH > cssHeight - 10) top = Math.max(10, s.y - toolH - 14);
+      toolbar.style.left = left + 'px';
+      toolbar.style.top = top + 'px';
+    }
+
+    /* ---------- magnifier ---------- */
+    function pointFromEvent(event) {
+      const rect = shell.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function paintMagnifier(x, y) {
+      const s = state.selection;
+      const shellW = cssWidth || 1;
+      const shellH = cssHeight || 1;
+      const scaleX = desktop.width / shellW;
+      const scaleY = desktop.height / shellH;
+      const px = Math.floor(clamp(x, 0, shellW - 1) * scaleX);
+      const py = Math.floor(clamp(y, 0, shellH - 1) * scaleY);
+      state.pointer = { x, y };
+
+      const panelW = 240;
+      const panelH = 120;
+      const z = state.zoom;
+      const srcW = Math.max(2, Math.round(panelW / z));
+      const srcH = Math.max(2, Math.round(panelH / z));
+      const sx = clamp(Math.floor(px - srcW / 2), 0, Math.max(0, desktop.width - srcW));
+      const sy = clamp(Math.floor(py - srcH / 2), 0, Math.max(0, desktop.height - srcH));
+
+      if (zoomCanvas.width !== Math.round(panelW * DPR)) zoomCanvas.width = Math.round(panelW * DPR);
+      if (zoomCanvas.height !== Math.round(panelH * DPR)) zoomCanvas.height = Math.round(panelH * DPR);
+      const zctx = zoomCanvas.getContext('2d');
+      zctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      zctx.imageSmoothingEnabled = false;
+      zctx.clearRect(0, 0, panelW, panelH);
+      zctx.drawImage(desktop, sx, sy, srcW, srcH, 0, 0, panelW, panelH);
+
+      const cellW = panelW / srcW;
+      const cellH = panelH / srcH;
+      const cellX = clamp(px - sx, 0, srcW - 1);
+      const cellY = clamp(py - sy, 0, srcH - 1);
+      const mx = cellX * cellW;
+      const my = cellY * cellH;
+
+      zctx.fillStyle = 'rgba(150, 192, 255, 0.62)';
+      zctx.fillRect(mx, 0, cellW, panelH);
+      zctx.fillRect(0, my, panelW, cellH);
+      zctx.lineWidth = 1;
+      zctx.strokeStyle = 'rgba(0, 0, 0, 0.82)';
+      zctx.strokeRect(mx + 0.5, my + 0.5, cellW - 1, cellH - 1);
+      zctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      zctx.strokeRect(mx - 0.5, my - 0.5, cellW + 1, cellH + 1);
+
+      magCoords.textContent = '(' + px + ' , ' + py + ')';
+
+      const snapshot = getSnapshot();
+      let color = null;
+      if (snapshot && px >= 0 && py >= 0 && px < snapshot.width && py < snapshot.height) {
+        const offset = (py * snapshot.width + px) * 4;
+        color = {
+          r: snapshot.data[offset],
+          g: snapshot.data[offset + 1],
+          b: snapshot.data[offset + 2]
+        };
+      }
+      state.lastColor = color;
+      if (color) {
+        const hex = '#' + [color.r, color.g, color.b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+        magSwatch.style.background = hex;
+        magValue.textContent =
+          state.colorMode === 'hex' ? hex : color.r + ', ' + color.g + ', ' + color.b;
+      }
+
+      magnifier.classList.add('show');
+      const panelWcss = magnifier.offsetWidth || 250;
+      const panelHcss = magnifier.offsetHeight || 230;
+      let left = x + 18;
+      let top = y + 18;
+      if (left + panelWcss + 10 > shellW) left = x - panelWcss - 18;
+      if (top + panelHcss + 10 > shellH) top = y - panelHcss - 18;
+      left = clamp(left, 8, Math.max(8, shellW - panelWcss - 8));
+      top = clamp(top, 8, Math.max(8, shellH - panelHcss - 8));
+      magnifier.style.left = left + 'px';
+      magnifier.style.top = top + 'px';
+    }
+
+    function repaintMagnifier() {
+      if (!state.pointer) return;
+      paintMagnifier(state.pointer.x, state.pointer.y);
+    }
+
+    /* ---------- pointer interactions ---------- */
+    shell.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('.toolbar, .magnifier')) return;
+      if (event.button !== 0) return;
+      const p = pointFromEvent(event);
+      state.drag = { startX: p.x, startY: p.y, pointerId: event.pointerId };
+      shell.setPointerCapture(event.pointerId);
+      toolbar.classList.remove('show');
+      setSelection({ x: p.x, y: p.y, w: 0, h: 0 });
+      event.preventDefault();
+    });
+
+    shell.addEventListener('pointermove', (event) => {
+      const p = pointFromEvent(event);
+      paintMagnifier(p.x, p.y);
+      if (!state.drag) return;
+      const drag = state.drag;
+      const x = Math.min(drag.startX, p.x);
+      const y = Math.min(drag.startY, p.y);
+      const w = Math.abs(p.x - drag.startX);
+      const h = Math.abs(p.y - drag.startY);
+      setSelection({ x, y, w, h });
+    });
+
+    shell.addEventListener('pointerup', (event) => {
+      if (!state.drag) return;
+      state.drag = null;
+      try { shell.releasePointerCapture(event.pointerId); } catch {}
+      const s = state.selection;
+      if (!s || s.w < 28 || s.h < 28) {
+        setSelection(null);
+        showToast('拖拽选择一块区域');
+        return;
+      }
+      const w = cssWidth;
+      const h = cssHeight;
+      setSelection({
+        x: clamp(s.x, 0, w - 1),
+        y: clamp(s.y, 0, h - 1),
+        w: clamp(s.w, 1, w - s.x),
+        h: clamp(s.h, 1, h - s.y)
+      });
+      positionToolbar();
+    });
+
+    shell.addEventListener('pointerleave', () => {
+      // 保持放大镜在最后的位置，避免演示页第一眼看不出这个功能
+    });
+
+    /* ---------- keyboard ---------- */
+    window.addEventListener('keydown', (event) => {
+      const target = event.target;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      if (event.key === 'Escape') {
+        if (!state.selection) return;
+        event.preventDefault();
+        setSelection(null);
+        showToast('已退出选区');
+        return;
+      }
+      if (event.key === 'Shift') {
+        state.colorMode = state.colorMode === 'rgb' ? 'hex' : 'rgb';
+        if (state.lastColor) {
+          const c = state.lastColor;
+          const hex = '#' + [c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+          magValue.textContent = state.colorMode === 'hex' ? hex : c.r + ', ' + c.g + ', ' + c.b;
+        }
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if (key !== 'c' || event.altKey) return;
+      if (!state.lastColor) return;
+      if (event.shiftKey) return;
+      event.preventDefault();
+      const c = state.lastColor;
+      const hex = '#' + [c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const value = state.colorMode === 'hex' ? hex : c.r + ', ' + c.g + ', ' + c.b;
+      copyText(value).then((ok) => {
+        showToast(ok ? '已复制颜色 ' + value : '复制失败，请手动选择色号');
+      });
+    });
+
+    /* ---------- toolbar actions ---------- */
+    toolbar.addEventListener('click', (event) => {
+      const tool = event.target.closest('[data-tool]');
+      if (tool) {
+        toolbar.querySelectorAll('[data-tool]').forEach((item) => {
+          item.classList.toggle('active', item === tool);
+        });
+        return;
+      }
+      const toastBtn = event.target.closest('[data-toast]');
+      if (toastBtn) {
+        showToast(toastBtn.dataset.toast);
+        return;
+      }
+      if (event.target.closest('#copy-btn')) {
+        showToast('已复制截图 · 1280 × 720');
+        return;
+      }
+      if (event.target.closest('#close-btn')) {
+        setSelection(null);
+        showToast('已关闭选区');
+      }
+    });
+
+    /* ---------- settings ---------- */
+    document.querySelectorAll('.switch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const next = !sw.classList.contains('on');
+        sw.classList.toggle('on', next);
+        sw.setAttribute('aria-checked', String(next));
+      });
+    });
+
+    const softDimSwitch = document.getElementById('soft-dim-switch');
+    if (softDimSwitch) {
+      softDimSwitch.addEventListener('click', () => {
+        shell.classList.toggle('soft-dim', softDimSwitch.classList.contains('on'));
+      });
+    }
+
+    const coordsSwitch = document.getElementById('coords-switch');
+    if (coordsSwitch) {
+      coordsSwitch.addEventListener('click', () => {
+        magnifier.classList.toggle('hide-coords', !coordsSwitch.classList.contains('on'));
+      });
+    }
+
+    document.querySelectorAll('[data-select]').forEach((container) => {
+      const kind = container.dataset.select;
+      initSegmented(container, (button) => {
+        if (kind === 'theme') {
+          applyTheme(button.dataset.themeChoice, true);
+          showToast(
+            button.dataset.themeChoice === 'system'
+              ? '主题跟随系统'
+              : button.dataset.themeChoice === 'dark'
+                ? '已切换到深色'
+                : '已切换到浅色'
+          );
+        }
+        if (kind === 'language') {
+          showToast(button.textContent + ' · 演示切换');
+        }
+      });
+    });
+
+    zoomRange.addEventListener('input', () => {
+      state.zoom = Number(zoomRange.value);
+      zoomValue.textContent = state.zoom + '×';
+      const percent = ((state.zoom - 6) / (14 - 6)) * 100;
+      zoomRange.style.setProperty('--p', percent + '%');
+      repaintMagnifier();
+    });
+
+    function initRangeFill() {
+      const percent = ((state.zoom - 6) / (14 - 6)) * 100;
+      zoomRange.style.setProperty('--p', percent + '%');
+    }
+
+    /* ---------- boot ---------- */
+    function initialSelection() {
+      const w = cssWidth;
+      const h = cssHeight;
+      return {
+        x: Math.round(w * 0.18),
+        y: Math.round(h * 0.24),
+        w: Math.round(w * 0.5),
+        h: Math.round(h * 0.42)
+      };
+    }
+
+    function boot() {
+      applyTheme('system', true);
+      resizeDesktop();
+      setSelection(initialSelection());
+      initRangeFill();
+      const p = state.selection;
+      paintMagnifier(p.x + 40, p.y + 40);
+      requestAnimationFrame(() => {
+        moveThumb(sceneSwitch);
+        document.querySelectorAll('[data-select]').forEach(moveThumb);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => drawDesktop());
+      }
+    }
+
+    new ResizeObserver(() => {
+      resizeDesktop();
+      if (state.selection) layoutSelection();
+    }).observe(shell);
+
+    boot();
+  })();
+</script>

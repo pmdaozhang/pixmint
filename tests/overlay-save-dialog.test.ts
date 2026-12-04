@@ -26,7 +26,9 @@ import { handleOverlayComplete, type CaptureDeps } from '../src/main/services/ca
 
 function makeDeps(): CaptureDeps {
   return {
-    settingsStore: { get: () => ({ language: 'zh-CN' }) }
+    settingsStore: { get: () => ({ language: 'zh-CN', lastSaveDir: '' }), update: vi.fn() },
+    clipboardHistoryEnabled: () => false,
+    recordClipboardImage: vi.fn()
   } as unknown as CaptureDeps
 }
 
@@ -66,6 +68,10 @@ describe('handleOverlayComplete save', () => {
       filters: [{ name: 'PNG 图片', extensions: ['png'] }]
     })
     expect(saveImageBytes).toHaveBeenCalledWith(payload.pngBytes, 'C:/out.png')
+    // 首次保存没有历史文件夹，仍落在图片目录
+    expect(showSaveDialog.mock.calls[0][1]).toMatchObject({
+      defaultPath: expect.stringMatching(/Pictures[\\/]Pixmint-.*\.png$/)
+    })
   })
 
   it('没有父窗口时退回无 owner 的对话框（普通窗口路径不变）', async () => {

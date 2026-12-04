@@ -1,3 +1,4 @@
+import { registerClipboardIpc } from './clipboard'
 import { registerDiagnosticsIpc } from './diagnostics'
 import { registerLicenseIpc } from './license'
 import { registerOcrIpc } from './ocr'
@@ -18,6 +19,7 @@ export type { IpcContext } from './types'
  * 关键约束：注册顺序不影响行为（频道名唯一），但同一频道不能注册两次。
  */
 export function registerIpc(ctx: IpcContext): void {
+  registerClipboardIpc(ctx)
   registerOverlayIpc(ctx)
   registerRecorderIpc(ctx)
   registerPinIpc(ctx)

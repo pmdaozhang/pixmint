@@ -37,6 +37,8 @@ import type {
 } from '../shared/types'
 import { maxDurationFor, recordingFileName } from '../shared/recording'
 import { notify } from './image-utils'
+import { rememberSaveDir, showSaveDialogRemembering } from './save-dir'
+import type { SettingsStore } from './settings-store'
 import { loadRoute } from './windows/load'
 import { logDiagnostic } from './diagnostics'
 import { t, type Language } from '../shared/i18n'
@@ -46,6 +48,8 @@ export interface RecorderHost {
   hideRecordingOverlay(webContentsId: number): void
   hideOverlay(): void
   getLanguage(): Language
+  /** 可选：提供后保存视频/GIF 的对话框会默认打开上次保存的文件夹 */
+  getSettingsStore?(): SettingsStore
 }
 
 const CAPSULE_HEIGHT = 44
@@ -370,10 +374,14 @@ export class RecorderManager {
       defaultPath: join(defaultDir, info.fileName),
       filters
     }
-    const result = this.previewWindow
-      ? await dialog.showSaveDialog(this.previewWindow, options)
-      : await dialog.showSaveDialog(options)
+    const settingsStore = this.host.getSettingsStore?.()
+    const result = settingsStore
+      ? await showSaveDialogRemembering(settingsStore, this.previewWindow, options, defaultDir)
+      : this.previewWindow
+        ? await dialog.showSaveDialog(this.previewWindow, options)
+        : await dialog.showSaveDialog(options)
     if (result.canceled || !result.filePath) return null
+    if (settingsStore) rememberSaveDir(settingsStore, result.filePath)
     const sourcePath = info.filePath
     if (sourcePath !== result.filePath) {
       try {

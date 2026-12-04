@@ -27,6 +27,7 @@ interface MenuItemShape {
 function actions(pro: boolean): TrayActions {
   return {
     onCapture: vi.fn(),
+    onClipboard: vi.fn(),
     onSettings: vi.fn(),
     onUpgrade: vi.fn(),
     onFeedback: vi.fn(),
@@ -40,11 +41,28 @@ function items(menu: ReturnType<typeof buildTrayMenu>): MenuItemShape[] {
   return (menu as unknown as { items: MenuItemShape[] }).items
 }
 
+describe('托盘剪贴板入口', () => {
+  it('开启时出现在截图与设置之间，点击打开面板', () => {
+    const handlers = actions(false)
+    const template = items(buildTrayMenu(handlers, 'zh-CN'))
+    const item = template.find((entry) => entry.label === '剪贴板历史')
+    expect(item).toBeTruthy()
+    item?.click?.()
+    expect(handlers.onClipboard).toHaveBeenCalledTimes(1)
+  })
+
+  it('关闭时不出现', () => {
+    const handlers = { ...actions(false), isClipboardEnabled: () => false }
+    expect(items(buildTrayMenu(handlers, 'zh-CN')).some((i) => i.label === '剪贴板历史')).toBe(false)
+  })
+})
+
 describe('托盘会员入口', () => {
   it('未购买时单独成组显示「升级会员」，不带图标', () => {
     const template = items(buildTrayMenu(actions(false), 'zh-CN'))
     expect(template.map((item) => item.label ?? `[${item.type}]`)).toEqual([
       '截图  F1',
+      '剪贴板历史',
       '设置',
       '[separator]',
       '升级会员',
@@ -53,25 +71,25 @@ describe('托盘会员入口', () => {
       '[separator]',
       '退出'
     ])
-    expect(template[3].icon).toBeUndefined()
+    expect(template[4].icon).toBeUndefined()
   })
 
   it('已购买时显示「终身会员」并带金色皇冠图标', () => {
     const template = items(buildTrayMenu(actions(true), 'zh-CN'))
-    expect(template[3].label).toBe('终身会员')
-    expect(template[3].icon).toBeDefined()
+    expect(template[4].label).toBe('终身会员')
+    expect(template[4].icon).toBeDefined()
   })
 
   it('点击会员入口打开购买窗', () => {
     const handlers = actions(false)
-    items(buildTrayMenu(handlers, 'zh-CN'))[3].click?.()
+    items(buildTrayMenu(handlers, 'zh-CN'))[4].click?.()
     expect(handlers.onUpgrade).toHaveBeenCalledTimes(1)
   })
 
   it('英文语言下文案正确', () => {
     const template = items(buildTrayMenu(actions(true), 'en-US'))
-    expect(template[3].label).toBe('Lifetime member')
-    expect(template[7].label).toBe('Quit')
+    expect(template[4].label).toBe('Lifetime member')
+    expect(template[8].label).toBe('Quit')
   })
 })
 

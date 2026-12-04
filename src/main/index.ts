@@ -36,6 +36,9 @@ import { createFeedbackWindow, sendFeedbackStatus } from './windows/feedback-win
 import { createWhatsNewWindow } from './windows/whats-new-window'
 import { createPurchaseWindow } from './windows/purchase-window'
 import { closeShareWindow, createShareWindow } from './windows/share-window'
+import { createClipboardWindow, destroyClipboardWindow, isClipboardWindowVisible } from './windows/clipboard-window'
+import { ClipboardService } from './clipboard/service'
+import { sendClipboardChanged } from './ipc/clipboard'
 import { DeviceIdStore } from './license/device-id'
 import { LicenseStore, safeStorageCipher } from './license/store'
 import { LicenseService } from './license/service'
@@ -153,6 +156,7 @@ let overlayManager: OverlayManager
 let pinManager: PinManager
 let ocrManager: OcrManager
 let recorderManager: RecorderManager
+let clipboardService: ClipboardService
 let windowSnap: WindowSnapHelper
 let platformServices: PlatformServices
 let feedbackService: FeedbackService
@@ -188,10 +192,15 @@ function syncTrayDownloadState(): void {
 function applySystemSettings(): void {
   const settings = settingsStore.get()
   nativeTheme.themeSource = settings.theme
-  app.setLoginItemSettings({ openAtLogin: settings.launchAtLogin })
+  // 未打包的开发版不写开机自启：登录项会指向 electron.exe 且不带应用路径，
+  // 开机时只会拉起 Electron 默认欢迎页。安装版仍按用户设置注册。
+  if (app.isPackaged) {
+    app.setLoginItemSettings({ openAtLogin: settings.launchAtLogin })
+  }
   // 语言切换、授权状态变化后立即重建托盘菜单，不必重启应用
   refreshTrayMenu()
   registerShortcut(settings)
+  clipboardService?.applySettings()
 }
 
 function registerShortcut(settings: Settings): void {
@@ -210,9 +219,40 @@ function registerShortcut(settings: Settings): void {
         })
       )
     }
+    // 剪贴板历史和截图快捷键分开注册：一个失败不影响另一个。
+    if (settings.clipboardHistoryEnabled) {
+      const clipboardOk = globalShortcut.register(settings.clipboardShortcut, () => {
+        openClipboardHistory()
+      })
+      if (!clipboardOk) {
+        notify(
+          t(settings.language, '快捷键 {key} 注册失败，可能已被占用', {
+            key: settings.clipboardShortcut
+          })
+        )
+      }
+    }
   } catch {
     notify(t(settings.language, '快捷键 {key} 无效', { key: settings.shortcut }))
   }
+}
+
+/**
+ * 打开剪贴板历史：已打开时再按一次快捷键就收起。
+ * 关闭面板时停止监听剪贴板，空闲时不读系统剪贴板。
+ */
+function openClipboardHistory(): void {
+  if (!settingsStore.get().clipboardHistoryEnabled) return
+  if (isClipboardWindowVisible()) {
+    destroyClipboardWindow()
+    clipboardService.unwatch()
+    return
+  }
+  const window = createClipboardWindow(preloadPath, () => clipboardService.unwatch())
+  // 面板是复用的：每次显示都让渲染层重新拉一次最新列表并立即同步剪贴板
+  window.once('show', () => {
+    if (!window.isDestroyed()) window.webContents.send('clipboard-history:refresh')
+  })
 }
 
 /**
@@ -245,7 +285,10 @@ function captureDeps(): CaptureDeps {
     statusToast,
     usageService,
     getTray: () => tray,
-    isFastCaptureSmoke: flags.fastCaptureSmoke
+    isFastCaptureSmoke: flags.fastCaptureSmoke,
+    clipboardHistoryEnabled: () => settingsStore.get().clipboardHistoryEnabled,
+    recordClipboardImage: (png, width, height) =>
+      clipboardService?.recordImage(png, width, height, 'Pixmint')
   }
 }
 
@@ -271,7 +314,7 @@ function initServices(): void {
   settingsStore = new SettingsStore()
   secretStore = new SecretStore()
   preloadPath = join(__dirname, '../preload/index.js')
-  pinManager = new PinManager(preloadPath)
+  pinManager = new PinManager(preloadPath, settingsStore)
   ocrManager = new OcrManager(preloadPath, () => createSettingsWindow(preloadPath))
   windowSnap = new WindowSnapHelper()
   platformServices = createPlatformServices(windowSnap)
@@ -291,7 +334,19 @@ function initServices(): void {
       overlayManager.setRecordingMode(id, active, interactive),
     hideRecordingOverlay: (id) => overlayManager.hideRecordingOverlay(id),
     hideOverlay: () => overlayManager.hideAll(),
-    getLanguage: () => settingsStore.get().language
+    getLanguage: () => settingsStore.get().language,
+    getSettingsStore: () => settingsStore
+  })
+  clipboardService = new ClipboardService({
+    settingsStore,
+    // 只在授权服务就绪后判断会员；开发版若用 PIXMINT_DEV_LICENSE=pro 强制会员，这里同样生效
+    isPro: () => {
+      if (licenseService) return licenseService.isPro()
+      return !app.isPackaged && process.env.PIXMINT_DEV_LICENSE === 'pro'
+    },
+    dataDir: join(app.getPath('userData'), 'clipboard'),
+    // 历史变化只推给剪贴板窗口；窗口没开时 onChanged 的接收方为空
+    onChanged: (next) => sendClipboardChanged(BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && w.getTitle() === 'Pixmint 剪贴板历史') ?? null, next)
   })
   deviceIdStore = new DeviceIdStore(join(app.getPath('userData'), 'device.json'))
   licenseStore = new LicenseStore(
@@ -362,6 +417,15 @@ function initServices(): void {
   })
   protocol.handle('snapglass-media', (request) => {
     const url = new URL(request.url)
+    // 剪贴板的缩略图 / 图片副本：snapglass-media://clip/thumb/<id>.png
+    if (url.hostname === 'clip') {
+      const filePath = clipboardService.resolveMediaPath(
+        url.pathname.startsWith('/image/') ? 'image' : 'thumb',
+        decodeURIComponent(url.pathname.replace(/^\/(image|thumb)\//, ''))
+      )
+      if (!filePath) return new Response('Not found', { status: 404 })
+      return net.fetch(pathToFileURL(filePath).toString())
+    }
     const filePath = decodeURIComponent(url.searchParams.get('path') ?? '')
     if (!filePath || !recorderManager.isAllowedFile(filePath)) {
       return new Response('Not found', { status: 404 })
@@ -382,6 +446,7 @@ function initServices(): void {
   registerIpc({
     preloadPath,
     settingsStore,
+    clipboardService,
     secretStore,
     overlayManager,
     pinManager,
@@ -394,6 +459,7 @@ function initServices(): void {
     referralService,
     applySystemSettings,
     openSettingsWindow: () => createSettingsWindow(preloadPath),
+    openClipboardWindow: () => openClipboardHistory(),
     openShareWindow: (parent) => {
       // 和托盘入口一致：先同步一次进度，弹框先渲染本地缓存
       void referralService.sync().catch(() => {})
@@ -405,12 +471,12 @@ function initServices(): void {
     }
   })
   applySystemSettings()
-  if (licenseStore.get().token) {
+  if (!app.isPackaged && process.env.PIXMINT_DEV_LICENSE === 'free') {
+    // 开发版强制免费：跳过 refresh / 按设备恢复授权，否则本机的真实终身授权会把菜单又变成会员
+  } else if (licenseStore.get().token) {
     void licenseService.refresh().catch((error: unknown) => {
       logDiagnostic('license', `refresh failed: ${String(error)}`, 'warn')
     })
-  } else if (!app.isPackaged && process.env.PIXMINT_DEV_LICENSE === 'free') {
-    // 开发版强制免费：跳过按设备自动恢复授权，便于测试免费额度与付费墙。
   } else {
     // 支付后立刻关掉应用的用户，下次启动按设备自动恢复授权。
     void licenseService.restoreByDevice().catch((error: unknown) => {
@@ -502,6 +568,8 @@ function registerLifecycle(): void {
     pinManager?.destroyAll()
     ocrManager?.destroyAll()
     recorderManager?.destroyAll()
+    clipboardService?.dispose()
+    destroyClipboardWindow()
     overlayManager?.destroyAll()
     feedbackService?.dispose()
     platformServices.dispose()
@@ -622,6 +690,8 @@ if (!isAutomationRun() && !app.requestSingleInstanceLock()) {
       onCapture: () => {
         void startCapture()
       },
+      onClipboard: () => openClipboardHistory(),
+      isClipboardEnabled: () => settingsStore.get().clipboardHistoryEnabled,
       onSettings: () => createSettingsWindow(preloadPath),
       onUpgrade: () => {
         overlayManager.hideAll()

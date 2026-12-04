@@ -23,7 +23,13 @@ export const DEFAULT_SETTINGS: Settings = {
   translationProvider: 'free',
   translationEndpoint: 'https://api.openai.com/v1',
   translationModel: 'gpt-4o-mini',
-  translationTarget: 'zh-CN'
+  translationTarget: 'zh-CN',
+  lastSaveDir: '',
+  clipboardHistoryEnabled: true,
+  clipboardShortcut: 'Ctrl+Shift+V',
+  clipboardLimit: 200,
+  clipboardFreeDays: 2,
+  clipboardProDays: 30
 }
 
 const THEMES: ThemeSetting[] = ['system', 'dark', 'light']
@@ -70,7 +76,20 @@ export function normalizeSettings(input: unknown): Settings {
       source.translationTarget,
       TARGETS,
       DEFAULT_SETTINGS.translationTarget
-    )
+    ),
+    lastSaveDir: stringOr(source.lastSaveDir, DEFAULT_SETTINGS.lastSaveDir, 1000),
+    clipboardHistoryEnabled: booleanOr(
+      source.clipboardHistoryEnabled,
+      DEFAULT_SETTINGS.clipboardHistoryEnabled
+    ),
+    clipboardShortcut: stringOr(
+      source.clipboardShortcut,
+      DEFAULT_SETTINGS.clipboardShortcut,
+      64
+    ),
+    clipboardLimit: integerOr(source.clipboardLimit, DEFAULT_SETTINGS.clipboardLimit, 20, 2000),
+    clipboardFreeDays: integerOr(source.clipboardFreeDays, DEFAULT_SETTINGS.clipboardFreeDays, 1, 30),
+    clipboardProDays: integerOr(source.clipboardProDays, DEFAULT_SETTINGS.clipboardProDays, 1, 365)
   }
 }
 

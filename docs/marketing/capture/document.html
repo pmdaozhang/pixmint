@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Q4 项目周报</title>
+    <style>
+      :root {
+        --ink: #1a1f28;
+        --sub: #5b6675;
+        --line: #e4e8ee;
+        --blue: #2f6fed;
+        --paper: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: #eef1f5;
+        font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: var(--ink);
+        display: flex;
+        justify-content: center;
+      }
+      .page {
+        width: 1180px;
+        min-height: 100vh;
+        background: var(--paper);
+        padding: 64px 88px;
+        box-shadow: 0 20px 60px rgba(20, 40, 80, 0.10);
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: var(--sub);
+        font-size: 13px;
+        letter-spacing: 1px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+      }
+      h1 { font-size: 38px; margin: 34px 0 8px; letter-spacing: -0.5px; }
+      .meta { color: var(--sub); font-size: 14px; margin-bottom: 34px; }
+      h2 { font-size: 21px; margin: 34px 0 12px; }
+      p { font-size: 16px; line-height: 1.85; color: #2b3442; margin: 10px 0; }
+      .tag {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #eaf1ff;
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 8px;
+      }
+      table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
+      th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+      th { color: var(--sub); font-weight: 600; background: #fafbfd; }
+      .ok { color: #0f9d6e; font-weight: 700; }
+      .warn { color: #d97706; font-weight: 700; }
+      .quote {
+        margin: 20px 0;
+        padding: 16px 20px;
+        border-left: 4px solid var(--blue);
+        background: #f6f9ff;
+        color: #33415a;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+      code { font-family: "Cascadia Code", Consolas, monospace; background: #f2f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="topbar">
+        <span>PRODUCT TEAM · WEEKLY REPORT</span>
+        <span>2026 · W45</span>
+      </div>
+
+      <h1>Q4 产品周报：截图工作流优化</h1>
+      <div class="meta">本周重点：把「截图 → 标注 → 识别 → 分享」压缩到一次操作</div>
+
+      <p>
+        本周我们回访了 12 位重度用户，平均每天截图 <strong>30 次</strong>。其中 78% 的截图需要二次处理：
+        加箭头、打码、提取文字，或者发给同事。现有流程平均要切换 <strong>3 个软件</strong>。
+      </p>
+
+      <div class="quote">
+        “截图本身只要两秒，后面的事要花十分钟。” —— 来自一位运营同学的反馈
+      </div>
+
+      <h2>一、本周进展</h2>
+      <table>
+        <thead>
+          <tr><th>事项</th><th>负责人</th><th>状态</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>截图后快捷工具栏</td><td>Evan</td><td class="ok">已完成</td><td>F1 唤起，0.5 秒内可框选</td></tr>
+          <tr><td>本地 OCR 识别</td><td>Lin</td><td class="ok">已完成</td><td>中英混排、代码片段</td></tr>
+          <tr><td>钉图与参照对比</td><td>Evan</td><td class="ok">已完成</td><td>支持缩放、透明度、穿透</td></tr>
+          <tr><td>屏幕录制</td><td>Mo</td><td class="warn">联调中</td><td>系统音频兼容性待复测</td></tr>
+        </tbody>
+      </table>
+
+      <h2>二、用户原话</h2>
+      <p>
+        “我每天要整理竞品截图，最麻烦的是把图片里的英文说明复制出来。”
+        另一位用户提到，写周报时需要在文档和参考图之间反复切换，窗口一多就找不到。
+      </p>
+      <p>
+        下周计划：把 <code>OCR</code> 结果直接写入剪贴板，并支持一键翻译；同时验证 4K 屏幕下的选区精度。
+      </p>
+
+      <h2>三、数据</h2>
+      <p>
+        截图后直接复制的比例从 41% 提升到 63%；标注使用率 28%；OCR 使用率 19%。
+        平均每个用户每天节省约 <strong>11 分钟</strong>。
+      </p>
+    </main>
+  </body>
+</html>

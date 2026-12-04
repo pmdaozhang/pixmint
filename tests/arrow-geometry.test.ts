@@ -42,7 +42,9 @@ describe('hand-drawn arrow geometry', () => {
     ])
   })
 
-  it('computes a stable tangent despite a short end hook', () => {
+  it('随收笔方向走：末段向下收笔时箭头也朝下，而不是强行拉回水平', () => {
+    // 2026-12-04 用户实测"拖拽画箭头错位"：旧算法往回退 40px 取方向，
+    // 这里会得到水平方向（x>0.9），结果箭头横着、线身却向下收，两者错开。
     const points: Point[] = [
       { x: 0, y: 0 },
       { x: 60, y: 0 },
@@ -52,7 +54,41 @@ describe('hand-drawn arrow geometry', () => {
     ]
     const tangent = endTangent(points, 40)
     expect(tangent).not.toBeNull()
-    expect(tangent!.x).toBeGreaterThan(0.9)
+    expect(tangent!.y).toBeGreaterThan(0.9)
+  })
+
+  it('收笔前手停一下、再挪几个像素，不会把方向带偏', () => {
+    // 手停在原处、最后 10px 才向右上收笔：方向必须跟这段真实移动一致
+    // 停笔的重复点是逐帧上报出来的，相隔 1px 左右；完全同一位置的点会被去重
+    const points: Point[] = [
+      { x: 0, y: 0 },
+      { x: 50, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100.4, y: 0.2 },
+      { x: 100.7, y: 0.3 },
+      { x: 106, y: 6 },
+      { x: 106.2, y: 6.1 }
+    ]
+    const tangent = endTangent(points, 20)
+    expect(tangent).not.toBeNull()
+    expect(tangent!.x).toBeGreaterThan(0.6)
+    expect(tangent!.y).toBeGreaterThan(0.6)
+    expect(Math.abs(tangent!.x - tangent!.y)).toBeLessThan(0.1)
+  })
+
+  it('末段急转时箭头跟着最后的走向', () => {
+    const points: Point[] = [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 200, y: 50 },
+      { x: 240, y: 80 },
+      { x: 236, y: 96 }
+    ]
+    const tangent = endTangent(points, 40)
+    expect(tangent).not.toBeNull()
+    // 最后 12px 是向左下，y 必须为正、x 必须为负
+    expect(tangent!.y).toBeGreaterThan(0.8)
+    expect(tangent!.x).toBeLessThan(0)
   })
 
   it('computes a stable outward tangent at the start', () => {

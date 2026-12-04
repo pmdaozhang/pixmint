@@ -42,3 +42,6 @@ dist/
 # Python
 __pycache__/
 *.pyc
+
+# 浏览器截图用的临时 Chrome 配置（含缓存/登录态），不入库
+docs/marketing/capture/.chrome-profile/

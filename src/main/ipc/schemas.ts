@@ -50,6 +50,11 @@ export const settingsPatchSchema = z.object({
   translationEndpoint: z.string().max(500).optional(),
   translationModel: z.string().max(120).optional(),
   translationTarget: z.enum(['zh-CN', 'en-US']).optional(),
+  clipboardHistoryEnabled: z.boolean().optional(),
+  clipboardShortcut: z.string().max(64).optional(),
+  clipboardLimit: z.number().int().min(20).max(2000).optional(),
+  clipboardFreeDays: z.number().int().min(1).max(30).optional(),
+  clipboardProDays: z.number().int().min(1).max(365).optional(),
   hasTranslationKey: z.unknown().optional()
 })
 

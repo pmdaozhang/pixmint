@@ -16,6 +16,7 @@ import type {
   ReferralQuote
 } from '../shared/license'
 import type { ReferralProgress } from '../shared/referral'
+import type { ClipboardSnapshot } from '../shared/clipboard'
 import type { UsageFeature, UsageView } from '../shared/usage'
 import type {
   GifDoneMeta,
@@ -109,6 +110,29 @@ const api: SnapglassApi = {
   },
   clipboard: {
     writeText: (text: string) => ipcRenderer.invoke('clipboard:write-text', text)
+  },
+  clipboardHistory: {
+    get: () => ipcRenderer.invoke('clipboard-history:get'),
+    start: () => ipcRenderer.invoke('clipboard-history:start'),
+    paste: (id: string) => ipcRenderer.invoke('clipboard-history:paste', id),
+    copy: (id: string) => ipcRenderer.invoke('clipboard-history:copy', id),
+    pin: (id: string) => ipcRenderer.invoke('clipboard-history:pin', id),
+    remove: (id: string) => ipcRenderer.invoke('clipboard-history:remove', id),
+    clear: () => ipcRenderer.invoke('clipboard-history:clear'),
+    openWindow: () => ipcRenderer.send('clipboard-history:open'),
+    close: () => ipcRenderer.send('clipboard-history:close'),
+    onChanged: (callback) => {
+      const listener = (_event: Electron.IpcRendererEvent, snapshot: ClipboardSnapshot): void => {
+        callback(snapshot)
+      }
+      ipcRenderer.on('clipboard-history:changed', listener)
+      return () => ipcRenderer.removeListener('clipboard-history:changed', listener)
+    },
+    onRefresh: (callback: () => void) => {
+      const listener = (): void => callback()
+      ipcRenderer.on('clipboard-history:refresh', listener)
+      return () => ipcRenderer.removeListener('clipboard-history:refresh', listener)
+    }
   },
   recorder: {
     begin: (payload: RecorderBeginPayload) => ipcRenderer.invoke('recorder:begin', payload),

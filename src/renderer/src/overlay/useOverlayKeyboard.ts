@@ -47,6 +47,11 @@ export function useOverlayKeyboard(options: OverlayKeyboardOptions): void {
       }
       if (event.key === 'Escape') {
         event.preventDefault()
+        // 箭头还停在"等落笔"状态时，Esc 只取消这一支箭头，不退出截图
+        if (annotationRef.current?.hasPendingArrow()) {
+          annotationRef.current.cancelPendingArrow()
+          return
+        }
         window.snapglass.overlay.cancel()
         return
       }

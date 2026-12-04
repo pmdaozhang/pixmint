@@ -1,0 +1,2970 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <meta
+      name="description"
+      content="Pixmint 是 Windows 上的截图、标注、钉图、OCR 翻译与选区录制工具。按 F1 开始，剩下的留在本机。"
+    />
+    <title>Pixmint — 截图之后，顺手把事做完</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f5f7;
+        --surface: #ffffff;
+        --surface-2: #fbfbfd;
+        --ink: #1d1d1f;
+        --ink-2: #6e6e73;
+        --ink-3: #636367;
+        --line: rgba(29, 29, 31, 0.12);
+        --line-strong: rgba(29, 29, 31, 0.22);
+        --mint: #22c997;
+        --mint-strong: #066b4f;
+        --mint-soft: rgba(34, 201, 151, 0.14);
+        --button: #1d1d1f;
+        --button-ink: #ffffff;
+        --nav: rgba(245, 245, 247, 0.78);
+        --stage: #e8e8ed;
+        --stage-2: #dcdce3;
+        --focus: #066b4f;
+        --band: #1d1d1f;
+        --band-ink: #f5f5f7;
+        --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.16);
+        --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --font:
+          -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+          "Microsoft YaHei", "Segoe UI", sans-serif;
+        --mono: "SF Mono", "Cascadia Code", Consolas, monospace;
+      }
+
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #000000;
+        --surface: #1c1c1e;
+        --surface-2: #141416;
+        --ink: #f5f5f7;
+        --ink-2: #a1a1a6;
+        --ink-3: #8e8e93;
+        --line: rgba(255, 255, 255, 0.14);
+        --line-strong: rgba(255, 255, 255, 0.26);
+        --mint: #5ee7bd;
+        --mint-strong: #7ff0cf;
+        --mint-soft: rgba(94, 231, 189, 0.12);
+        --button: #f5f5f7;
+        --button-ink: #1d1d1f;
+        --nav: rgba(0, 0, 0, 0.72);
+        --stage: #2c2c2e;
+        --stage-2: #1a1a1c;
+        --focus: #7ff0cf;
+        --band: #1c1c1e;
+        --band-ink: #f5f5f7;
+        --shadow-lg: 0 32px 80px rgba(0, 0, 0, 0.52);
+        --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.28);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        overflow-x: hidden;
+        background:
+          radial-gradient(900px 620px at 84% -8%, var(--mint-soft), transparent 62%),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 17px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body,
+      button,
+      a {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      img,
+      svg {
+        display: block;
+      }
+
+      ::selection {
+        background: var(--mint);
+        color: #07130f;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .container {
+        width: min(1120px, calc(100% - 48px));
+        margin-inline: auto;
+      }
+
+      .skip-link {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 200;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--button);
+        color: var(--button-ink);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transform: translateY(-160%);
+        transition: transform 0.2s ease;
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        border-bottom: 1px solid var(--line);
+        background: var(--nav);
+        -webkit-backdrop-filter: blur(20px) saturate(1.2);
+        backdrop-filter: blur(20px) saturate(1.2);
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        height: 64px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--ink);
+        font-size: 15px;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        border-radius: 9px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      }
+
+      .brand-badge {
+        margin-left: 2px;
+        padding: 3px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--ink-3);
+        font: 600 8.5px/1 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+
+      .nav-links a {
+        color: var(--ink-2);
+        font-size: 13px;
+        letter-spacing: -0.01em;
+        text-decoration: none;
+        transition: color 0.16s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--ink);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto;
+      }
+
+      .icon-button {
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ink-2);
+        transition:
+          background 0.16s ease,
+          border-color 0.16s ease,
+          color 0.16s ease;
+      }
+
+      .icon-button:hover {
+        border-color: var(--line-strong);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .theme-icon {
+        width: 17px;
+        height: 17px;
+      }
+
+      [data-theme="light"] .theme-icon.moon,
+      [data-theme="dark"] .theme-icon.sun {
+        display: none;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 19px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          transform 0.16s ease,
+          filter 0.16s ease,
+          border-color 0.16s ease,
+          background 0.16s ease,
+          color 0.16s ease;
+      }
+
+      .button:hover:not(:disabled) {
+        transform: translateY(-1px);
+      }
+
+      .button:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .button.primary {
+        background: var(--button);
+        color: var(--button-ink);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+      }
+
+      .button.primary:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+
+      .button.secondary {
+        border-color: var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .button.secondary:hover:not(:disabled) {
+        background: var(--surface);
+      }
+
+      .button.small {
+        min-height: 34px;
+        padding: 0 14px;
+        font-size: 12.5px;
+      }
+
+      .button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .button .icon {
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: clamp(38px, 4.5vw, 64px);
+        align-items: center;
+        padding: clamp(70px, 9vw, 112px) 0 clamp(64px, 8vw, 96px);
+      }
+
+      .hero-copy {
+        max-width: 560px;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0 0 22px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow-dot {
+        width: 6px;
+        height: 6px;
+        flex: none;
+        border-radius: 50%;
+        background: var(--mint);
+        box-shadow: 0 0 0 4px var(--mint-soft);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        text-wrap: pretty;
+      }
+
+      h1,
+      h2,
+      h3 {
+        text-wrap: balance;
+      }
+
+      .hero h1 {
+        margin: 0;
+        font-size: clamp(48px, 5.4vw, 76px);
+        font-weight: 650;
+        letter-spacing: -0.065em;
+        line-height: 0.98;
+      }
+
+      .hero h1 .mint {
+        color: var(--mint-strong);
+      }
+
+      .lede {
+        max-width: 520px;
+        margin: 24px 0 0;
+        color: var(--ink-2);
+        font-size: 19px;
+        letter-spacing: -0.012em;
+        line-height: 1.55;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 22px;
+        margin-top: 32px;
+      }
+
+      .text-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 44px;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.16s ease;
+      }
+
+      .text-link:hover {
+        border-bottom-color: var(--ink);
+      }
+
+      .text-link .icon {
+        width: 15px;
+        height: 15px;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 26px;
+        color: var(--ink-3);
+        font-size: 12px;
+      }
+
+      .hero-meta .separator {
+        color: var(--line-strong);
+      }
+
+      .product-stage {
+        position: relative;
+        min-height: 480px;
+        overflow: hidden;
+        isolation: isolate;
+        border: 1px solid var(--line);
+        border-radius: 30px;
+        background: linear-gradient(145deg, var(--stage), var(--stage-2));
+        box-shadow: var(--shadow-lg);
+      }
+
+      .product-stage::before {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.15) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+        background-size: 32px 32px;
+        content: "";
+        opacity: 0.42;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(to bottom, #000, transparent 88%);
+        mask-image: linear-gradient(to bottom, #000, transparent 88%);
+      }
+
+      .mock-window {
+        position: absolute;
+        inset: 32px 24px 24px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .mock-topbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+
+      .traffic {
+        display: flex;
+        gap: 5px;
+      }
+
+      .traffic span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+
+      .mock-topbar-title {
+        margin-left: 8px;
+        color: var(--ink-3);
+        font-size: 10px;
+        letter-spacing: 0.02em;
+      }
+
+      .mock-doc {
+        padding: 38px 42px;
+      }
+
+      .mini-label {
+        color: var(--ink-3);
+        font: 600 9px/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .mock-doc h3 {
+        max-width: 350px;
+        margin: 12px 0 0;
+        font-size: 30px;
+        font-weight: 650;
+        letter-spacing: -0.045em;
+        line-height: 1.04;
+      }
+
+      .mock-doc p {
+        max-width: 310px;
+        margin: 14px 0 0;
+        color: var(--ink-2);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      .mock-lines {
+        display: grid;
+        gap: 9px;
+        margin-top: 28px;
+      }
+
+      .mock-lines span {
+        display: block;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--line);
+      }
+
+      .mock-lines span:nth-child(1) {
+        width: 88%;
+      }
+
+      .mock-lines span:nth-child(2) {
+        width: 74%;
+      }
+
+      .mock-lines span:nth-child(3) {
+        width: 81%;
+      }
+
+      .mock-lines span:nth-child(4) {
+        width: 56%;
+      }
+
+      .selection {
+        position: absolute;
+        top: 196px;
+        left: 38px;
+        right: 86px;
+        height: 96px;
+        border: 1.5px solid var(--mint);
+        border-radius: 8px;
+        background: var(--mint-soft);
+        box-shadow: 0 0 0 1px rgba(34, 201, 151, 0.12);
+      }
+
+      .selection-note {
+        position: absolute;
+        top: -24px;
+        right: -1px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--mint);
+        color: #07130f;
+        font-size: 10px;
+        font-weight: 650;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+      }
+
+      .selection-note::before {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        content: "";
+        opacity: 0.75;
+      }
+
+      .handle {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border: 1.5px solid var(--mint);
+        border-radius: 2px;
+        background: var(--surface);
+      }
+
+      .handle.tl {
+        top: -5px;
+        left: -5px;
+      }
+
+      .handle.tr {
+        top: -5px;
+        right: -5px;
+      }
+
+      .handle.bl {
+        bottom: -5px;
+        left: -5px;
+      }
+
+      .handle.br {
+        right: -5px;
+        bottom: -5px;
+      }
+
+      .selection .scan-line {
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--mint), transparent);
+        box-shadow: 0 0 10px var(--mint);
+        opacity: 0;
+        animation: scanSweep 4.8s ease-in-out infinite;
+      }
+
+      .capture-toolbar {
+        position: absolute;
+        top: 306px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px;
+        background: rgba(28, 28, 30, 0.84);
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
+        color: #f5f5f7;
+        transform: translateX(-50%);
+        -webkit-backdrop-filter: blur(18px) saturate(1.2);
+        backdrop-filter: blur(18px) saturate(1.2);
+      }
+
+      .tool {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        color: rgba(255, 255, 255, 0.74);
+      }
+
+      .tool .icon {
+        width: 15px;
+        height: 15px;
+      }
+
+      .tool.active {
+        background: var(--mint);
+        color: #07130f;
+      }
+
+      .tool-separator {
+        width: 1px;
+        height: 18px;
+        margin: 0 3px;
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .tool-copy {
+        display: inline-flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 7px;
+        background: #f5f5f7;
+        color: #1d1d1f;
+        font-size: 10px;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+
+      .pin-card {
+        position: absolute;
+        right: 18px;
+        bottom: 26px;
+        width: 174px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        transform: rotate(-2deg);
+      }
+
+      .pin-head,
+      .float-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink-2);
+        font-size: 10px;
+        font-weight: 600;
+      }
+
+      .pin-head .icon,
+      .float-head .icon {
+        width: 13px;
+        height: 13px;
+        color: var(--mint-strong);
+      }
+
+      .pin-shot {
+        display: grid;
+        gap: 6px;
+        height: 64px;
+        margin-top: 9px;
+        padding: 10px;
+        overflow: hidden;
+        border-radius: 8px;
+        background: linear-gradient(145deg, var(--mint-soft), var(--surface-2));
+      }
+
+      .pin-shot span {
+        display: block;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--line-strong);
+      }
+
+      .pin-shot span:nth-child(1) {
+        width: 78%;
+      }
+
+      .pin-shot span:nth-child(2) {
+        width: 58%;
+      }
+
+      .pin-shot span:nth-child(3) {
+        width: 70%;
+      }
+
+      .stage-key {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        height: 24px;
+        padding: 0 7px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 2px 0 var(--line-strong);
+        color: var(--ink-2);
+        font: 600 10px/1 var(--mono);
+        animation: keyPress 5.2s ease-in-out infinite;
+      }
+
+      .stage-caption {
+        position: absolute;
+        bottom: 12px;
+        left: 18px;
+        color: var(--ink-3);
+        font-size: 10px;
+        letter-spacing: 0.02em;
+      }
+
+      .section {
+        padding: clamp(72px, 9vw, 120px) 0;
+        scroll-margin-top: 84px;
+      }
+
+      .section-head {
+        max-width: 800px;
+        margin-bottom: clamp(38px, 5vw, 58px);
+      }
+
+      .section-label {
+        margin: 0;
+        color: var(--mint-strong);
+        font: 700 11px/1.2 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .section-head h2 {
+        margin: 12px 0 0;
+        font-size: clamp(40px, 5vw, 64px);
+        font-weight: 650;
+        letter-spacing: -0.052em;
+        line-height: 1.02;
+      }
+
+      .section-head > p:last-child {
+        max-width: 470px;
+        margin: 18px 0 0;
+        color: var(--ink-2);
+        font-size: 17px;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 32px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .step {
+        padding-top: 20px;
+        border-top: 1px solid var(--line-strong);
+      }
+
+      .step-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .step-number {
+        color: var(--ink-3);
+        font: 600 12px/1 var(--mono);
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .step-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--mint-soft);
+        color: var(--mint-strong);
+      }
+
+      .step-icon .icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .step h3 {
+        margin: 24px 0 8px;
+        font-size: 20px;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+      }
+
+      .step p {
+        max-width: 300px;
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 15px;
+      }
+
+      .uses {
+        padding-top: 0;
+      }
+
+      .tabs {
+        display: flex;
+        width: max-content;
+        max-width: 100%;
+        margin: 0 auto clamp(34px, 4vw, 46px);
+        padding: 5px;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface-2);
+        scrollbar-width: none;
+      }
+
+      .tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .tab {
+        min-height: 38px;
+        padding: 0 20px;
+        border-radius: 999px;
+        color: var(--ink-2);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition:
+          background 0.16s ease,
+          color 0.16s ease;
+      }
+
+      .tab:hover {
+        color: var(--ink);
+      }
+
+      .tab[aria-selected="true"] {
+        background: var(--button);
+        color: var(--button-ink);
+      }
+
+      .tab-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+        gap: clamp(34px, 6vw, 80px);
+        align-items: center;
+      }
+
+      .panel-copy h3 {
+        margin: 0 0 16px;
+        font-size: clamp(30px, 3.4vw, 44px);
+        font-weight: 650;
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+      }
+
+      .panel-copy > p {
+        max-width: 410px;
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 16px;
+      }
+
+      .feature-list {
+        display: grid;
+        gap: 12px;
+        margin: 26px 0 0;
+        padding: 0;
+        color: var(--ink-2);
+        font-size: 14px;
+        list-style: none;
+      }
+
+      .feature-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .feature-list .icon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        margin-top: 2px;
+        color: var(--mint-strong);
+      }
+
+      .demo-board {
+        position: relative;
+        min-height: 380px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: linear-gradient(145deg, var(--stage), var(--stage-2));
+        box-shadow: var(--shadow-sm);
+      }
+
+      .demo-board::before {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+        background-size: 28px 28px;
+        content: "";
+        opacity: 0.38;
+        pointer-events: none;
+      }
+
+      .demo-canvas {
+        position: absolute;
+        inset: 24px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .demo-chrome {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 34px;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+
+      .demo-chrome-title {
+        margin-left: 7px;
+        color: var(--ink-3);
+        font-size: 9px;
+      }
+
+      .demo-doc {
+        padding: 26px 28px;
+      }
+
+      .demo-title {
+        max-width: 300px;
+        margin: 8px 0 0;
+        font-size: 24px;
+        font-weight: 650;
+        letter-spacing: -0.035em;
+        line-height: 1.08;
+      }
+
+      .demo-text {
+        max-width: 280px;
+        margin: 10px 0 0;
+        color: var(--ink-2);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .demo-lines {
+        display: grid;
+        gap: 7px;
+        margin-top: 22px;
+      }
+
+      .demo-lines span {
+        display: block;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--line);
+      }
+
+      .demo-lines span:nth-child(1) {
+        width: 84%;
+      }
+
+      .demo-lines span:nth-child(2) {
+        width: 64%;
+      }
+
+      .demo-lines span:nth-child(3) {
+        width: 76%;
+      }
+
+      .ann-box {
+        position: absolute;
+        top: 112px;
+        right: 74px;
+        left: 48px;
+        height: 105px;
+        border: 1.5px solid var(--mint);
+        border-radius: 7px;
+        background: var(--mint-soft);
+      }
+
+      .ann-tag {
+        position: absolute;
+        top: -26px;
+        left: -1px;
+        padding: 3px 7px;
+        border-radius: 5px;
+        background: var(--mint);
+        color: #07130f;
+        font-size: 9px;
+        font-weight: 650;
+      }
+
+      .ann-arrow {
+        position: absolute;
+        right: 8px;
+        bottom: 0;
+        width: 64px;
+        height: 48px;
+        color: var(--mint-strong);
+      }
+
+      .demo-toolbar {
+        position: absolute;
+        bottom: 16px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 11px;
+        background: rgba(28, 28, 30, 0.84);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+        color: #f5f5f7;
+        transform: translateX(-50%);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+      }
+
+      .demo-toolbar .tool {
+        width: 28px;
+        height: 28px;
+      }
+
+      .demo-toolbar .tool .icon {
+        width: 14px;
+        height: 14px;
+      }
+
+      .ocr-float,
+      .pin-float {
+        position: absolute;
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .ocr-float {
+        right: 16px;
+        bottom: 16px;
+        width: 232px;
+      }
+
+      .ocr-float p {
+        margin: 10px 0 0;
+        color: var(--ink);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .lang-pill {
+        margin-left: auto;
+        padding: 2px 6px;
+        border-radius: 999px;
+        background: var(--mint-soft);
+        color: var(--mint-strong);
+        font-size: 8.5px;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+      }
+
+      .copy-mini {
+        display: inline-flex;
+        margin-top: 10px;
+        color: var(--mint-strong);
+        font-size: 10px;
+        font-weight: 650;
+      }
+
+      .pin-float {
+        top: 74px;
+        right: 26px;
+        width: 190px;
+        transform: rotate(2deg);
+        animation: pinFloat 5.2s ease-in-out infinite;
+      }
+
+      .pin-shot.large {
+        height: 82px;
+        margin-top: 10px;
+      }
+
+      .pin-controls {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        color: var(--ink-3);
+        font-size: 8.5px;
+      }
+
+      .privacy {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+        gap: clamp(34px, 6vw, 84px);
+        align-items: center;
+        padding: clamp(24px, 3vw, 40px) 0 clamp(64px, 8vw, 96px);
+        scroll-margin-top: 84px;
+      }
+
+      .privacy h2 {
+        margin: 12px 0 0;
+        font-size: clamp(40px, 5vw, 64px);
+        font-weight: 650;
+        letter-spacing: -0.052em;
+        line-height: 1.02;
+      }
+
+      .privacy-copy > p {
+        max-width: 520px;
+        margin: 18px 0 0;
+        color: var(--ink-2);
+        font-size: 17px;
+      }
+
+      .privacy-list {
+        display: grid;
+        gap: 13px;
+        margin: 28px 0 0;
+        padding: 0;
+        color: var(--ink-2);
+        font-size: 14px;
+        list-style: none;
+      }
+
+      .privacy-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .privacy-list .icon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        margin-top: 2px;
+        color: var(--mint-strong);
+      }
+
+      .privacy-list strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .privacy-panel {
+        position: relative;
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 28px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background:
+          radial-gradient(220px 160px at 78% 18%, var(--mint-soft), transparent 68%),
+          var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .privacy-panel::before {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, var(--line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+        background-size: 24px 24px;
+        content: "";
+        opacity: 0.32;
+        pointer-events: none;
+        -webkit-mask-image: linear-gradient(to bottom, #000, transparent 72%);
+        mask-image: linear-gradient(to bottom, #000, transparent 72%);
+      }
+
+      .privacy-visual {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 260px;
+        height: 170px;
+        margin: 0 auto;
+      }
+
+      .privacy-device {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 224px;
+        height: 142px;
+        padding: 7px;
+        border: 1px solid var(--line-strong);
+        border-radius: 18px;
+        background: var(--surface-2);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.12);
+        transform: translate(-50%, -50%);
+      }
+
+      .privacy-screen {
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+
+      .privacy-screen-bar {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 26px;
+        padding: 0 10px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-2);
+      }
+
+      .privacy-screen-bar span {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+
+      .privacy-shot {
+        position: relative;
+        display: grid;
+        gap: 6px;
+        padding: 16px 18px;
+      }
+
+      .privacy-shot-line {
+        display: block;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--line);
+      }
+
+      .privacy-shot-line.w1 {
+        width: 72%;
+      }
+
+      .privacy-shot-line.w2 {
+        width: 54%;
+      }
+
+      .privacy-shot-line.w3 {
+        width: 64%;
+      }
+
+      .privacy-shot-select {
+        position: absolute;
+        top: 30px;
+        right: 18px;
+        left: 16px;
+        height: 36px;
+        border: 1.5px solid var(--mint);
+        border-radius: 6px;
+        background: var(--mint-soft);
+      }
+
+      .privacy-badge {
+        position: absolute;
+        right: 4px;
+        bottom: 8px;
+        display: grid;
+        place-items: center;
+        width: 54px;
+        height: 54px;
+        border: 4px solid var(--surface);
+        border-radius: 16px;
+        background: var(--mint);
+        color: #07130f;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      }
+
+      .privacy-badge .icon {
+        width: 24px;
+        height: 24px;
+      }
+
+      .privacy-chip {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink-2);
+        box-shadow: var(--shadow-sm);
+        font-size: 9px;
+        font-weight: 600;
+      }
+
+      .privacy-chip::before {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--mint);
+        content: "";
+      }
+
+      .privacy-caption {
+        position: relative;
+        z-index: 1;
+      }
+
+      .privacy-kicker {
+        margin: 0;
+        color: var(--ink-3);
+        font: 600 9px/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .privacy-caption .big {
+        margin: 10px 0 4px;
+        font-size: 28px;
+        font-weight: 650;
+        letter-spacing: -0.04em;
+      }
+
+      .privacy-caption p:last-child {
+        margin: 0;
+        color: var(--ink-2);
+        font-size: 14px;
+      }
+
+      .download {
+        padding: 0 0 clamp(72px, 9vw, 120px);
+        scroll-margin-top: 84px;
+      }
+
+      .download-card {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 24px;
+        align-items: center;
+        padding: clamp(32px, 5vw, 56px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 28px;
+        background: var(--band);
+        color: var(--band-ink);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .download-icon {
+        width: 66px;
+        height: 66px;
+        flex: none;
+        padding: 8px;
+        border-radius: 17px;
+        background: #ffffff;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      }
+
+      .download-card .section-label {
+        color: #7ff0cf;
+      }
+
+      .download-card h2 {
+        margin: 9px 0 8px;
+        font-size: clamp(28px, 3.5vw, 44px);
+        font-weight: 650;
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+      }
+
+      .download-card p {
+        margin: 0;
+        color: #a1a1a6;
+        font-size: 14px;
+      }
+
+      .download-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .download-card .button.primary {
+        background: #f5f5f7;
+        color: #1d1d1f;
+      }
+
+      .download-card .button.secondary {
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #f5f5f7;
+      }
+
+      .download-card .button.secondary:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .footer {
+        padding: 32px 0 40px;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 12px;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+
+      .footer-brand .brand-mark {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
+      .footer-links a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+
+      .footer-links a:hover {
+        color: var(--ink);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        z-index: 100;
+        padding: 12px 18px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--button);
+        color: var(--button-ink);
+        box-shadow: var(--shadow-sm);
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, 12px);
+        transition:
+          opacity 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      .icon {
+        width: 18px;
+        height: 18px;
+      }
+
+      .translation-stack {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        width: 258px;
+        display: grid;
+        gap: 6px;
+      }
+
+      .translation-card {
+        position: relative;
+        overflow: hidden;
+        padding: 10px 11px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .translation-card.translated {
+        border-color: color-mix(in srgb, var(--mint) 55%, var(--line));
+        background: var(--mint-soft);
+        animation: translateIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+      }
+
+      .translation-label {
+        color: var(--ink-3);
+        font: 600 8px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .translation-head {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .translation-head .lang-pill {
+        margin-left: auto;
+      }
+
+      .translation-card p {
+        margin: 7px 0 0;
+        color: var(--ink);
+        font-size: 10.5px;
+        line-height: 1.55;
+      }
+
+      .translation-arrow {
+        justify-self: center;
+        color: var(--mint-strong);
+        font: 700 13px/1 var(--mono);
+        animation: arrowBob 1.6s ease-in-out infinite;
+      }
+
+      .translation-scan {
+        position: absolute;
+        top: 0;
+        right: 8px;
+        left: 8px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--mint), transparent);
+        box-shadow: 0 0 9px var(--mint);
+        opacity: 0;
+        animation: scanSweep 4.6s ease-in-out infinite;
+      }
+
+      @keyframes keyPress {
+        0%,
+        22%,
+        42%,
+        100% {
+          transform: translateY(0);
+        }
+        29% {
+          transform: translateY(2px);
+        }
+        35% {
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes scanSweep {
+        0%,
+        100% {
+          top: 0;
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        58% {
+          top: calc(100% - 2px);
+          opacity: 1;
+        }
+        68%,
+        100% {
+          top: calc(100% - 2px);
+          opacity: 0;
+        }
+      }
+
+      @keyframes arrowBob {
+        0%,
+        100% {
+          transform: translateY(-2px);
+          opacity: 0.55;
+        }
+        50% {
+          transform: translateY(2px);
+          opacity: 1;
+        }
+      }
+
+      @keyframes translateIn {
+        0% {
+          transform: translateY(7px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes pinFloat {
+        0%,
+        100% {
+          transform: rotate(2deg) translateY(0);
+        }
+        50% {
+          transform: rotate(2deg) translateY(-3px);
+        }
+      }
+
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-copy {
+          max-width: 650px;
+        }
+
+        .product-stage {
+          width: min(100%, 680px);
+          min-height: 500px;
+        }
+
+        .tab-panel,
+        .privacy {
+          grid-template-columns: 1fr;
+        }
+
+        .demo-board {
+          min-height: 400px;
+        }
+
+        .privacy-panel {
+          min-height: 340px;
+        }
+
+        .download-card {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+
+        .download-actions {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .nav-links {
+          display: none;
+        }
+
+        .steps {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+
+        .step p {
+          max-width: 520px;
+        }
+
+        .section-head {
+          margin-bottom: 34px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          font-size: 16px;
+        }
+
+        .container {
+          width: min(100% - 32px, 1120px);
+        }
+
+        .nav {
+          height: 60px;
+          gap: 12px;
+        }
+
+        .brand-badge {
+          display: none;
+        }
+
+        .nav-actions .button {
+          min-height: 32px;
+          padding: 0 12px;
+          font-size: 12px;
+        }
+
+        .hero {
+          padding-top: 56px;
+        }
+
+        .hero h1 {
+          font-size: clamp(44px, 13vw, 62px);
+        }
+
+        .lede {
+          font-size: 17px;
+        }
+
+        .hero-actions {
+          gap: 10px 18px;
+        }
+
+        .product-stage {
+          min-height: 390px;
+          border-radius: 24px;
+        }
+
+        .mock-window {
+          inset: 22px 16px 16px;
+        }
+
+        .mock-doc {
+          padding: 28px 24px;
+        }
+
+        .mock-doc h3 {
+          font-size: 24px;
+        }
+
+        .selection {
+          top: 174px;
+          left: 24px;
+          right: 46px;
+          height: 74px;
+        }
+
+        .capture-toolbar {
+          top: 268px;
+        }
+
+        .pin-card {
+          right: 10px;
+          bottom: 14px;
+          width: 142px;
+        }
+
+        .stage-caption {
+          display: none;
+        }
+
+        .demo-board {
+          min-height: 360px;
+        }
+
+        .demo-canvas {
+          inset: 16px;
+        }
+
+        .demo-doc {
+          padding: 22px;
+        }
+
+        .demo-title {
+          font-size: 21px;
+        }
+
+        .ann-box {
+          top: 104px;
+          right: 46px;
+          left: 34px;
+          height: 92px;
+        }
+
+        .ocr-float {
+          right: 10px;
+          bottom: 10px;
+          width: 210px;
+        }
+
+        .translation-stack {
+          right: 10px;
+          bottom: 10px;
+          width: 210px;
+        }
+
+        .pin-float {
+          top: 62px;
+          right: 14px;
+          width: 174px;
+        }
+
+        .privacy-panel {
+          min-height: 320px;
+          padding: 24px;
+        }
+
+        .download-card {
+          grid-template-columns: 1fr;
+          gap: 20px;
+          padding: 28px;
+          border-radius: 24px;
+        }
+
+        .download-icon {
+          width: 56px;
+          height: 56px;
+          border-radius: 14px;
+        }
+
+        .download-actions {
+          justify-content: flex-start;
+        }
+
+        .footer-inner {
+          align-items: flex-start;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .product-stage {
+          min-height: 360px;
+        }
+
+        .selection {
+          top: 160px;
+          height: 66px;
+        }
+
+        .capture-toolbar {
+          top: 248px;
+          max-width: calc(100% - 32px);
+        }
+
+        .tool {
+          width: 27px;
+          height: 27px;
+        }
+
+        .tool-copy {
+          height: 27px;
+          padding: 0 7px;
+        }
+
+        .pin-card {
+          display: none;
+        }
+
+        .selection-note {
+          display: none;
+        }
+
+        .demo-board {
+          min-height: 330px;
+        }
+
+        .ocr-float {
+          right: 6px;
+          bottom: 6px;
+          width: 190px;
+        }
+
+        .translation-stack {
+          right: 6px;
+          bottom: 6px;
+          width: 190px;
+        }
+
+        .pin-float {
+          top: 48px;
+          right: 6px;
+          width: 154px;
+        }
+
+        .tabs {
+          width: 100%;
+          justify-content: center;
+        }
+
+        .tab {
+          flex: 1;
+          padding: 0 10px;
+        }
+
+        .toast {
+          width: calc(100% - 32px);
+          border-radius: 14px;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 640px) {
+        #panel-translate .demo-title,
+        #panel-translate .demo-text,
+        #panel-translate .demo-lines {
+          display: none;
+        }
+
+        #panel-translate .translation-stack {
+          right: 12px;
+          bottom: 14px;
+          left: 12px;
+          width: auto;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (prefers-reduced-transparency: reduce) {
+        .site-header,
+        .capture-toolbar,
+        .demo-toolbar {
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+        }
+
+        .site-header {
+          background: var(--bg);
+        }
+
+        .capture-toolbar,
+        .demo-toolbar {
+          background: #1c1c1e;
+        }
+      }
+
+      @media (prefers-contrast: more) {
+        :root {
+          --line: rgba(29, 29, 31, 0.3);
+          --line-strong: rgba(29, 29, 31, 0.48);
+          --ink-2: #3a3a3c;
+          --ink-3: #4a4a4c;
+        }
+
+        [data-theme="dark"] {
+          --line: rgba(255, 255, 255, 0.4);
+          --line-strong: rgba(255, 255, 255, 0.6);
+          --ink-2: #d1d1d6;
+          --ink-3: #c7c7cc;
+        }
+      }
+    </style>
+  </head>
+  <body id="top">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path
+          d="M5 12h14M13 6l6 6-6 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+        <path
+          d="M7 17 17 7M8 7h9v9"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path
+          d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle
+          cx="12"
+          cy="12"
+          r="3.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <path
+          d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path
+          d="M20 15.2A8.6 8.6 0 0 1 8.8 4 8.7 8.7 0 1 0 20 15.2Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-cursor" viewBox="0 0 24 24">
+        <path
+          d="m5 3 6.7 17 2.2-6.7L20 11 5 3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-square" viewBox="0 0 24 24">
+        <rect
+          x="4"
+          y="4"
+          width="16"
+          height="16"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+      </symbol>
+      <symbol id="i-type" viewBox="0 0 24 24">
+        <path
+          d="M5 6h14M12 6v13M8 19h8"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-mosaic" viewBox="0 0 24 24">
+        <path
+          d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path
+          d="m9 3 6 6-2 2 4 4-1.5 1.5-4-4-2 2-6-6L9 3ZM8 16l-5 5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-ocr" viewBox="0 0 24 24">
+        <path
+          d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3M7 12h10"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect
+          x="9"
+          y="9"
+          width="11"
+          height="11"
+          rx="2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <path
+          d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path
+          d="m5 12 4 4L19 6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path
+          d="M12 3 5 6v5c0 4.6 3 8 7 10 4-2 7-5.4 7-10V6l-7-3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m9 12 2 2 4-4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-crop" viewBox="0 0 24 24">
+        <path
+          d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-record" viewBox="0 0 24 24">
+        <circle
+          cx="12"
+          cy="12"
+          r="7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <nav class="container nav" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="Pixmint 首页">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="15"
+              fill="#ffffff"
+              stroke="rgba(0, 0, 0, 0.08)"
+            />
+            <rect
+              x="10"
+              y="20"
+              width="42"
+              height="28"
+              rx="8"
+              fill="#1d1d1f"
+              transform="rotate(-2 31 34)"
+            />
+            <circle cx="25" cy="34" r="2.8" fill="#ffffff" />
+            <circle cx="37" cy="34" r="2.8" fill="#ffffff" />
+            <path
+              d="M46 9v7h8"
+              fill="none"
+              stroke="#1d1d1f"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>Pixmint</span>
+          <span class="brand-badge">Windows</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#workflow">工作流</a>
+          <a href="#uses">功能</a>
+          <a href="#download">下载</a>
+        </div>
+
+        <div class="nav-actions">
+          <button
+            class="icon-button"
+            id="themeToggle"
+            type="button"
+            aria-label="切换到深色模式"
+            aria-pressed="false"
+          >
+            <svg class="theme-icon sun" aria-hidden="true">
+              <use href="#i-sun"></use>
+            </svg>
+            <svg class="theme-icon moon" aria-hidden="true">
+              <use href="#i-moon"></use>
+            </svg>
+          </button>
+          <a class="button primary small" href="#download" data-download>
+            下载
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="container hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Windows 10 / 11 · 本地优先
+          </p>
+          <h1 id="hero-title">
+            截图之后，<br />
+            <span class="mint">顺手</span>把事做完。
+          </h1>
+          <p class="lede">
+            框选、标注、OCR 识别、翻译、钉图与录制，都在同一块选区旁边完成。按 F1 开始，剩下的留在本机。
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#download" data-download>
+              下载 Windows 版
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-download"></use>
+              </svg>
+            </a>
+            <a class="text-link" href="#workflow">
+              看看怎么用
+              <svg class="icon" aria-hidden="true">
+                <use href="#i-arrow"></use>
+              </svg>
+            </a>
+          </div>
+          <div class="hero-meta" aria-label="产品特性">
+            <span>F1 即取</span>
+            <span class="separator" aria-hidden="true">·</span>
+            <span>无需登录</span>
+            <span class="separator" aria-hidden="true">·</span>
+            <span>本地 OCR</span>
+            <span class="separator" aria-hidden="true">·</span>
+            <span>GIF / 视频</span>
+          </div>
+        </div>
+
+        <div
+          class="product-stage"
+          role="img"
+          aria-label="Pixmint 截图界面示意：在发布说明上框选一段文字，选区下方出现标注、OCR、钉图和复制工具"
+        >
+          <span class="stage-key" aria-hidden="true">F1</span>
+          <div class="mock-window">
+            <div class="mock-topbar">
+              <div class="traffic" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="mock-topbar-title">发布说明</span>
+            </div>
+            <div class="mock-doc">
+              <span class="mini-label">Pixmint / Release notes</span>
+              <h3>Shipping is a feature.</h3>
+              <p>发布不是终点。把最后一次检查，做得更安静一点。</p>
+              <div class="mock-lines" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="selection">
+              <span class="scan-line" aria-hidden="true"></span>
+              <span class="selection-note">OCR · 已识别</span>
+              <span class="handle tl"></span>
+              <span class="handle tr"></span>
+              <span class="handle bl"></span>
+              <span class="handle br"></span>
+            </div>
+
+            <div class="capture-toolbar" aria-hidden="true">
+              <span class="tool active">
+                <svg class="icon"><use href="#i-cursor"></use></svg>
+              </span>
+              <span class="tool">
+                <svg class="icon"><use href="#i-square"></use></svg>
+              </span>
+              <span class="tool">
+                <svg class="icon"><use href="#i-type"></use></svg>
+              </span>
+              <span class="tool">
+                <svg class="icon"><use href="#i-mosaic"></use></svg>
+              </span>
+              <span class="tool">
+                <svg class="icon"><use href="#i-ocr"></use></svg>
+              </span>
+              <span class="tool">
+                <svg class="icon"><use href="#i-pin"></use></svg>
+              </span>
+              <span class="tool-separator"></span>
+              <span class="tool-copy">复制</span>
+            </div>
+
+            <div class="pin-card" aria-hidden="true">
+              <div class="pin-head">
+                <svg class="icon"><use href="#i-pin"></use></svg>
+                已钉住
+              </div>
+              <div class="pin-shot">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+          <span class="stage-caption">界面示意 · 实际以应用内为准</span>
+        </div>
+      </section>
+
+      <section class="container section" id="workflow" aria-labelledby="workflow-title">
+        <div class="section-head">
+          <p class="section-label">01 / 工作流</p>
+          <h2 id="workflow-title">从按下 F1，<br />到继续手头的事。</h2>
+          <p>没有新窗口，也没有来回粘贴。所有动作都在选区旁边完成。</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <div class="step-top">
+              <span class="step-number">01</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg class="icon"><use href="#i-crop"></use></svg>
+              </span>
+            </div>
+            <h3>按 F1，框出画面</h3>
+            <p>拖动框选，或直接吸附窗口。多显示器也能在同一套覆盖层里完成。</p>
+          </li>
+          <li class="step">
+            <div class="step-top">
+              <span class="step-number">02</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg class="icon"><use href="#i-ocr"></use></svg>
+              </span>
+            </div>
+            <h3>识别、翻译或标注</h3>
+            <p>OCR、翻译、标注、钉图或录制，都在选区旁边完成，不用切到另一个应用。</p>
+          </li>
+          <li class="step">
+            <div class="step-top">
+              <span class="step-number">03</span>
+              <span class="step-icon" aria-hidden="true">
+                <svg class="icon"><use href="#i-arrow-up-right"></use></svg>
+              </span>
+            </div>
+            <h3>复制、保存或钉住</h3>
+            <p>结果留在该在的地方。Pixmint 留在任务栏，不打断你正在做的事。</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="container section uses" id="uses" aria-labelledby="uses-title">
+        <div class="section-head">
+          <p class="section-label">02 / 同一张截图</p>
+          <h2 id="uses-title">一张截图，四种用法。</h2>
+          <p>标注、识别、翻译、钉图，不用在应用之间搬来搬去。</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="功能演示">
+          <button
+            class="tab"
+            id="tab-annotate"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-annotate"
+            tabindex="-1"
+          >
+            标注
+          </button>
+          <button
+            class="tab"
+            id="tab-ocr"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-ocr"
+            tabindex="-1"
+          >
+            OCR
+          </button>
+          <button
+            class="tab"
+            id="tab-translate"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-translate"
+            tabindex="0"
+          >
+            翻译
+          </button>
+          <button
+            class="tab"
+            id="tab-pin"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-pin"
+            tabindex="-1"
+          >
+            钉图
+          </button>
+        </div>
+
+        <div
+          class="tab-panel"
+          id="panel-annotate"
+          role="tabpanel"
+          aria-labelledby="tab-annotate"
+          hidden
+        >
+          <div class="panel-copy">
+            <h3>圈出重点，直接发出去。</h3>
+            <p>矩形、箭头、马赛克、文字和序号，都在选区里完成。选中即可改，不用再开编辑器。</p>
+            <ul class="feature-list">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                标注随截图一起复制或保存
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                手绘箭头使用稳定切线，不会抖
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                框选后直接接着原来的工作
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo-board" role="img" aria-label="标注功能示意：选区上带重点标签和手绘箭头">
+            <div class="demo-canvas">
+              <div class="demo-chrome" aria-hidden="true">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span class="demo-chrome-title">发布说明</span>
+              </div>
+              <div class="demo-doc">
+                <span class="mini-label">Pixmint / Release notes</span>
+                <p class="demo-title">Shipping is a feature.</p>
+                <p class="demo-text">发布不是终点。把最后一次检查，做得更安静一点。</p>
+                <div class="demo-lines" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="ann-box" aria-hidden="true">
+                <span class="ann-tag">重点</span>
+                <span class="handle tl"></span>
+                <span class="handle tr"></span>
+                <span class="handle bl"></span>
+                <span class="handle br"></span>
+                <svg class="ann-arrow" viewBox="0 0 64 48">
+                  <path
+                    d="M5 41c15-2 25-10 32-21 4-6 4-11 3-15"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="m35 7 5-4 3 6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div class="demo-toolbar" aria-hidden="true">
+                <span class="tool active"><svg class="icon"><use href="#i-square"></use></svg></span>
+                <span class="tool"><svg class="icon"><use href="#i-type"></use></svg></span>
+                <span class="tool"><svg class="icon"><use href="#i-mosaic"></use></svg></span>
+                <span class="tool"><svg class="icon"><use href="#i-pin"></use></svg></span>
+                <span class="tool-separator"></span>
+                <span class="tool-copy">复制</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="tab-panel"
+          id="panel-ocr"
+          role="tabpanel"
+          aria-labelledby="tab-ocr"
+          hidden
+        >
+          <div class="panel-copy">
+            <h3>先把文字拿到手。</h3>
+            <p>本地 PaddleOCR 处理小字、路径、版本号和中英混排。识别完成后，再决定复制、翻译还是继续标注。</p>
+            <ul class="feature-list">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                PP-OCRv5 本地模型，识别不上传截图
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                中英混排、路径、版本号和 IP 地址
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                识别结果可直接复制，也可以继续翻译
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo-board" role="img" aria-label="OCR 功能示意：识别中英混排文字并显示翻译卡片">
+            <div class="demo-canvas">
+              <div class="demo-chrome" aria-hidden="true">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span class="demo-chrome-title">阅读模式</span>
+              </div>
+              <div class="demo-doc">
+                <span class="mini-label">Screen / 02</span>
+                <p class="demo-title">看得懂小字，<br />也看得懂中英混排。</p>
+                <p class="demo-text">Release notes / 2026.10.30</p>
+                <div class="demo-lines" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="ocr-float">
+                <div class="float-head">
+                  <svg class="icon" aria-hidden="true"><use href="#i-ocr"></use></svg>
+                  OCR · 已识别
+                  <span class="lang-pill">EN → CN</span>
+                </div>
+                <p>发布不是终点。把最后一次检查，做得更安静一点。</p>
+                <span class="copy-mini">复制文字</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="tab-panel"
+          id="panel-translate"
+          role="tabpanel"
+          aria-labelledby="tab-translate"
+        >
+          <div class="panel-copy">
+            <h3>框一句，原文和译文一起看。</h3>
+            <p>框选英文或中文，OCR 先识别，再按语言方向翻译。语言明确时自动判断，不明确时把选择权交给你。</p>
+            <ul class="feature-list">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                自动判断 CN → EN / EN → CN
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                语言不明确时默认“请选择”，不替你猜
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                免费接口、OpenAI 兼容或 DeepL，自己选
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo-board" role="img" aria-label="翻译功能示意：框选英文后显示识别原文和中文翻译">
+            <div class="demo-canvas">
+              <div class="demo-chrome" aria-hidden="true">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span class="demo-chrome-title">翻译结果</span>
+              </div>
+              <div class="demo-doc">
+                <span class="mini-label">Translate / 03</span>
+                <p class="demo-title">Turn what you see<br />into text you can use.</p>
+                <p class="demo-text">框一句英文，原文和译文同时出现。</p>
+                <div class="demo-lines" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="translation-stack">
+                <div class="translation-card source">
+                  <span class="translation-scan" aria-hidden="true"></span>
+                  <span class="translation-label">识别原文 · EN</span>
+                  <p>Turn what you see into text you can use.</p>
+                </div>
+                <span class="translation-arrow" aria-hidden="true">↓</span>
+                <div class="translation-card translated">
+                  <div class="translation-head">
+                    <span class="translation-label">翻译结果 · 中文</span>
+                    <span class="lang-pill">EN → CN</span>
+                  </div>
+                  <p>把眼前的文字，变成可以继续使用的文本。</p>
+                  <span class="copy-mini">复制译文</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="tab-panel"
+          id="panel-pin"
+          role="tabpanel"
+          aria-labelledby="tab-pin"
+          hidden
+        >
+          <div class="panel-copy">
+            <h3>把结果钉在屏幕最上层。</h3>
+            <p>对照、改稿、抄数据时，把截图留在手边。拖动、缩放、调整透明度，也可以让鼠标穿透。</p>
+            <ul class="feature-list">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                钉图始终置顶，切换应用也不丢
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                透明度与鼠标穿透，适合边看边做
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                关闭钉图即结束，不留后台窗口
+              </li>
+            </ul>
+          </div>
+
+          <div class="demo-board" role="img" aria-label="钉图功能示意：截图以悬浮卡片固定在界面上方">
+            <div class="demo-canvas">
+              <div class="demo-chrome" aria-hidden="true">
+                <div class="traffic"><span></span><span></span><span></span></div>
+                <span class="demo-chrome-title">工作台</span>
+              </div>
+              <div class="demo-doc">
+                <span class="mini-label">Pixmint / Pin</span>
+                <p class="demo-title">一张图，<br />留在手边。</p>
+                <p class="demo-text">对照资料时，不必在两个窗口之间来回切换。</p>
+                <div class="demo-lines" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="pin-float">
+                <div class="float-head">
+                  <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>
+                  已钉住
+                  <span class="lang-pill">70%</span>
+                </div>
+                <div class="pin-shot large">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="pin-controls">
+                  <span>拖动</span><span>缩放</span><span>穿透</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container privacy" id="privacy" aria-labelledby="privacy-title">
+        <div class="privacy-copy">
+          <p class="section-label">03 / 本地优先</p>
+          <h2 id="privacy-title">你的截图，<br />不必先离开电脑。</h2>
+          <p>OCR、标注、钉图和录制默认在本机完成。只有你主动翻译时，才会按配置调用翻译服务。</p>
+          <ul class="privacy-list">
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span><strong>本地 OCR</strong>：模型内置，识别不上传截图。</span>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span><strong>翻译按需</strong>：免费接口、OpenAI 兼容或 DeepL，自己选。</span>
+            </li>
+            <li>
+              <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+              <span><strong>无账号</strong>：没有云端图库，也没有登录墙。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="privacy-panel">
+          <div class="privacy-visual" aria-hidden="true">
+            <div class="privacy-device">
+              <div class="privacy-screen">
+                <div class="privacy-screen-bar">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="privacy-shot">
+                  <span class="privacy-shot-line w1"></span>
+                  <span class="privacy-shot-line w2"></span>
+                  <span class="privacy-shot-line w3"></span>
+                  <span class="privacy-shot-select"></span>
+                </div>
+              </div>
+            </div>
+            <span class="privacy-chip">不上传</span>
+            <span class="privacy-badge">
+              <svg class="icon"><use href="#i-shield"></use></svg>
+            </span>
+          </div>
+          <div class="privacy-caption">
+            <p class="privacy-kicker">Privacy / local first</p>
+            <p class="big">Local by default.</p>
+            <p>截图留在本机，除非你主动选择把它发出去。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="container download" id="download" aria-labelledby="download-title">
+        <div class="download-card">
+          <svg class="download-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="15"
+              fill="#ffffff"
+              stroke="rgba(0, 0, 0, 0.08)"
+            />
+            <rect
+              x="10"
+              y="20"
+              width="42"
+              height="28"
+              rx="8"
+              fill="#1d1d1f"
+              transform="rotate(-2 31 34)"
+            />
+            <circle cx="25" cy="34" r="2.8" fill="#ffffff" />
+            <circle cx="37" cy="34" r="2.8" fill="#ffffff" />
+            <path
+              d="M46 9v7h8"
+              fill="none"
+              stroke="#1d1d1f"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
+          <div>
+            <p class="section-label">04 / 下载</p>
+            <h2 id="download-title">把 Pixmint 放到任务栏。</h2>
+            <p>Windows 10 / 11 · v0.6.1 · 安装包内置 OCR 模型</p>
+          </div>
+
+          <div class="download-actions">
+            <a class="button primary" href="#download" data-download>
+              下载 Windows 版
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+            </a>
+            <button class="button secondary" type="button" disabled>macOS 版即将推出</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <div class="footer-inner">
+        <span class="footer-brand">
+          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="15"
+              fill="#ffffff"
+              stroke="rgba(0, 0, 0, 0.08)"
+            />
+            <rect
+              x="10"
+              y="20"
+              width="42"
+              height="28"
+              rx="8"
+              fill="#1d1d1f"
+              transform="rotate(-2 31 34)"
+            />
+            <circle cx="25" cy="34" r="2.8" fill="#ffffff" />
+            <circle cx="37" cy="34" r="2.8" fill="#ffffff" />
+            <path
+              d="M46 9v7h8"
+              fill="none"
+              stroke="#1d1d1f"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Pixmint
+        </span>
+        <div class="footer-links">
+          <a href="#workflow">工作流</a>
+          <a href="#uses">功能</a>
+          <a href="#download">下载</a>
+        </div>
+        <span>© 2026 Pixmint · Windows 10/11</span>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+      Demo 预览：正式下载链接将在官网确认后接入。
+    </div>
+
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const themeToggle = document.getElementById("themeToggle");
+
+        function getSavedTheme() {
+          try {
+            return localStorage.getItem("pixmint-theme");
+          } catch {
+            return null;
+          }
+        }
+
+        const savedTheme = getSavedTheme();
+        const systemDark =
+          window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+        if (savedTheme === "light" || savedTheme === "dark") {
+          root.dataset.theme = savedTheme;
+        } else if (systemDark) {
+          root.dataset.theme = "dark";
+        }
+
+        function syncThemeToggle() {
+          const isDark = root.dataset.theme === "dark";
+          themeToggle.setAttribute("aria-pressed", String(isDark));
+          themeToggle.setAttribute("aria-label", isDark ? "切换到浅色模式" : "切换到深色模式");
+        }
+
+        syncThemeToggle();
+
+        themeToggle.addEventListener("click", () => {
+          const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+          root.dataset.theme = nextTheme;
+          try {
+            localStorage.setItem("pixmint-theme", nextTheme);
+          } catch {
+            // 主题仍可在当前页面内切换；存储被禁用时只影响下次打开。
+          }
+          syncThemeToggle();
+        });
+
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+        const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
+
+        function activateTab(tab, shouldFocus = true) {
+          tabs.forEach((item, index) => {
+            const isSelected = item === tab;
+            item.setAttribute("aria-selected", String(isSelected));
+            item.tabIndex = isSelected ? 0 : -1;
+            panels[index].hidden = !isSelected;
+          });
+          if (shouldFocus) tab.focus();
+        }
+
+        tabs.forEach((tab, index) => {
+          tab.addEventListener("click", () => activateTab(tab, false));
+          tab.addEventListener("keydown", (event) => {
+            const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+            if (!keys.includes(event.key)) return;
+
+            event.preventDefault();
+            let nextIndex = index;
+
+            if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+            if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+            if (event.key === "Home") nextIndex = 0;
+            if (event.key === "End") nextIndex = tabs.length - 1;
+
+            activateTab(tabs[nextIndex]);
+          });
+        });
+
+        const toast = document.getElementById("toast");
+        let toastTimer;
+
+        document.querySelectorAll("[data-download]").forEach((link) => {
+          link.addEventListener("click", (event) => {
+            event.preventDefault();
+            toast.textContent = "Demo 预览：正式下载链接将在官网确认后接入。";
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

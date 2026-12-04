@@ -35,6 +35,10 @@ LICENSE_ORDERS_API = os.environ.get(
     "PIXMINT_ORDERS_API", "http://127.0.0.1:8101/v1/admin/manual/orders"
 )
 LICENSE_ORDERS_TOKEN = os.environ.get("PIXMINT_ORDERS_TOKEN", "")
+VIDGRAB_ORDERS_API = os.environ.get(
+    "VIDGRAB_ORDERS_API", "http://127.0.0.1:8102/v1/admin/manual/orders"
+)
+VIDGRAB_ORDERS_TOKEN = os.environ.get("VIDGRAB_ORDERS_TOKEN", "")
 # 企业微信应用消息：数据台是唯一出口，避免多个授权服务各自刷新 token 互相顶掉。
 WECOM_CORP_ID = os.environ.get("HUGDATA_WECOM_CORP_ID", "")
 WECOM_AGENT_ID = os.environ.get("HUGDATA_WECOM_AGENT_ID", "")
@@ -223,17 +227,26 @@ def require_admin(fn):
     return wrapper
 
 
-def license_order_request(path="", method="GET", body=None):
+def orders_backend(tool=None, order_id=""):
+    """按工具名或订单号前缀选择授权服务：VG 开头走 VidGrab，其余走 Pixmint。"""
+    if tool == "vidgrab" or str(order_id).startswith("VG"):
+        return VIDGRAB_ORDERS_API, VIDGRAB_ORDERS_TOKEN
+    return LICENSE_ORDERS_API, LICENSE_ORDERS_TOKEN
+
+
+def license_order_request(path="", method="GET", body=None, api=None, token=None):
     """数据台只做界面，订单数据仍以授权服务 SQLite 为准。"""
-    if not LICENSE_ORDERS_TOKEN:
+    api = api or LICENSE_ORDERS_API
+    token = LICENSE_ORDERS_TOKEN if token is None else token
+    if not token:
         return None, "orders_token_missing"
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(
-        LICENSE_ORDERS_API + path,
+        api + path,
         data=data,
         method=method,
         headers={
-            "Authorization": f"Bearer {LICENSE_ORDERS_TOKEN}",
+            "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
         },
     )
@@ -421,10 +434,42 @@ def list_feedback():
 @app.get("/api/admin/manual-orders")
 @require_admin
 def list_manual_orders():
-    query = urllib.parse.urlencode(
-        {key: value for key, value in request.args.items() if value}
-    )
-    data, err = license_order_request("?" + query if query else "")
+    tool = request.args.get("tool")
+    status = request.args.get("status")
+    params = {
+        key: value for key, value in request.args.items() if value and key != "tool"
+    }
+    api, token = orders_backend(tool=tool)
+
+    def fetch(extra_status=None):
+        query = dict(params)
+        query.pop("status", None)
+        if extra_status:
+            query["status"] = extra_status
+        tail = urllib.parse.urlencode(query)
+        return license_order_request(
+            "?" + tail if tail else "", api=api, token=token
+        )
+
+    if status == "reviewing":
+        # “待确认”同时包含已提交待审核和还没提交的待支付订单。
+        data, err = fetch("reviewing")
+        if err:
+            return jsonify(error=err), 502
+        extra, err = fetch("pending_payment")
+        if err:
+            return jsonify(error=err), 502
+        orders = {
+            o.get("orderId") or o.get("orderNumber"): o
+            for o in (data.get("orders") or []) + (extra.get("orders") or [])
+        }
+        merged = sorted(
+            orders.values(), key=lambda o: o.get("createdAt") or 0, reverse=True
+        )
+        summary = data.get("summary") or extra.get("summary") or {}
+        return jsonify({"orders": merged, "summary": summary})
+
+    data, err = fetch()
     if err:
         return jsonify(error=err), 502
     return jsonify(data or {})
@@ -440,7 +485,10 @@ def confirm_manual_order(order_id):
     email = (body.get("email") or "").strip()
     if email:
         payload["email"] = email
-    data, err = license_order_request(f"/{order_id}/confirm", "POST", payload)
+    api, token = orders_backend(order_id=order_id)
+    data, err = license_order_request(
+        f"/{order_id}/confirm", "POST", payload, api=api, token=token
+    )
     if err:
         return jsonify(error=err), 502
     return jsonify(data or {})
@@ -452,10 +500,13 @@ def reject_manual_order(order_id):
     if not ORDER_ID_RE.match(order_id):
         return jsonify(error="invalid_order_id"), 400
     body = request.get_json(silent=True) or {}
+    api, token = orders_backend(order_id=order_id)
     data, err = license_order_request(
         f"/{order_id}/reject",
         "POST",
         {"reason": (body.get("reason") or "").strip()[:300]},
+        api=api,
+        token=token,
     )
     if err:
         return jsonify(error=err), 502
@@ -467,7 +518,10 @@ def reject_manual_order(order_id):
 def reopen_manual_order(order_id):
     if not ORDER_ID_RE.match(order_id):
         return jsonify(error="invalid_order_id"), 400
-    data, err = license_order_request(f"/{order_id}/reopen", "POST", {})
+    api, token = orders_backend(order_id=order_id)
+    data, err = license_order_request(
+        f"/{order_id}/reopen", "POST", {}, api=api, token=token
+    )
     if err:
         return jsonify(error=err), 502
     return jsonify(data or {})
@@ -478,7 +532,10 @@ def reopen_manual_order(order_id):
 def revoke_manual_order(order_id):
     if not ORDER_ID_RE.match(order_id):
         return jsonify(error="invalid_order_id"), 400
-    data, err = license_order_request(f"/{order_id}/revoke", "POST", {})
+    api, token = orders_backend(order_id=order_id)
+    data, err = license_order_request(
+        f"/{order_id}/revoke", "POST", {}, api=api, token=token
+    )
     if err:
         return jsonify(error=err), 502
     return jsonify(data or {})
@@ -489,7 +546,10 @@ def revoke_manual_order(order_id):
 def notify_manual_order(order_id):
     if not ORDER_ID_RE.match(order_id):
         return jsonify(error="invalid_order_id"), 400
-    data, err = license_order_request(f"/{order_id}/notify", "POST", {})
+    api, token = orders_backend(order_id=order_id)
+    data, err = license_order_request(
+        f"/{order_id}/notify", "POST", {}, api=api, token=token
+    )
     if err:
         return jsonify(error=err), 502
     return jsonify(data or {})

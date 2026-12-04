@@ -68,6 +68,41 @@ export function smoothPolyline(points: Point[], passes = 2): Point[] {
   return out
 }
 
+
+
+
+/**
+ * 沿箭头方向把线头截掉一段：从末点沿 -d 方向回退 cut 距离，线条停在那里。
+ * 逐点倒序找"沿 -d 方向已经走够 cut"的位置，弯道折返也不会误删中间的点；
+ * 线条整体比 cut 还短时整条保留（箭头会按长度缩小），不留空。
+ */
+function trimTailAlongDirection(points: Point[], dir: Point, cut: number): Point[] {
+  if (points.length < 2 || cut <= 0) return points.map((p) => ({ ...p }))
+  const tip = points[points.length - 1]
+  let cutIndex = points.length - 1
+  for (let i = points.length - 1; i >= 0; i -= 1) {
+    const along = (tip.x - points[i].x) * dir.x + (tip.y - points[i].y) * dir.y
+    if (along < cut) {
+      cutIndex = i
+      continue
+    }
+    // points[i] 已经在线条内部；在 points[i] 与 points[i+1] 之间精确求交点
+    const a = points[i]
+    const b = points[i + 1] ?? tip
+    const aAlong = (tip.x - a.x) * dir.x + (tip.y - a.y) * dir.y
+    const bAlong = (tip.x - b.x) * dir.x + (tip.y - b.y) * dir.y
+    const span = aAlong - bAlong
+    const t = span > 0 ? (aAlong - cut) / span : 0
+    return [
+      ...points.slice(0, i + 1).map((p) => ({ ...p })),
+      { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+    ]
+  }
+  void cutIndex
+  return points.map((p) => ({ ...p }))
+}
+
+
 export function strokePathStyled(
   ctx: CanvasRenderingContext2D,
   points: Point[],
@@ -79,12 +114,29 @@ export function strokePathStyled(
   ctx.strokeStyle = color
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
+  /**
+   * 手绘线按平滑曲线连接采样点，而不是首尾直线连。
+   * 背景（2026-12-04 用户实测）：鼠标采样间隔 1–3px，但线条一长，每个转折都变成
+   * 一个直角，看起来比手实际画的"歪歪扭扭"得多。这里用相邻采样点中点作为控制点，
+   * 以采样点的中点为锚画二次曲线：线仍然穿过原采样点，只是拐角被抹圆。
+   * 直线工具（两点箭头）不分段，行为不变。
+   */
   const trace = (arr: Point[]): void => {
     ctx.beginPath()
-    arr.forEach((p, i) => {
-      if (i === 0) ctx.moveTo(p.x, p.y)
-      else ctx.lineTo(p.x, p.y)
-    })
+    if (arr.length === 2) {
+      ctx.moveTo(arr[0].x, arr[0].y)
+      ctx.lineTo(arr[1].x, arr[1].y)
+      ctx.stroke()
+      return
+    }
+    ctx.moveTo(arr[0].x, arr[0].y)
+    for (let i = 1; i < arr.length - 1; i += 1) {
+      const p = arr[i]
+      const next = arr[i + 1]
+      ctx.quadraticCurveTo(p.x, p.y, (p.x + next.x) / 2, (p.y + next.y) / 2)
+    }
+    const last = arr[arr.length - 1]
+    ctx.lineTo(last.x, last.y)
     ctx.stroke()
   }
   if (style === 'thin') {
@@ -318,24 +370,36 @@ function drawLineAnnotation(
     headShare
   )
   const lookback = Math.max(4, Math.min(penLookback(baseW), total * 0.35))
+  // 背景（2026-12-04 用户拍板）：拖拽画线时，线条必须完全按指针走，不做任何"扳弯"；
+  // 箭头最后盖在线条末端，并且严格居中贴合线条末端的方向。
+  // 之前线头会被 endTangent 的方向掰直，箭头一歪就把整条线末端带畸形。
   let line = sourcePoints
   let endDirection: Point | null = null
+  // 箭头和线条的关系（用户拍板）：线条按指针画、"居中"进入箭头。
+  // 关键：箭头尖必须露在线尾外面，否则粗线的圆头会把尖尖吞掉（用户实测的问题）。
+  // 做法：取线条末端走向 d，箭头尖顺 d 从线条末点往前伸半个线宽（让尖尖露出线尾），
+  // 底边落在"线条末点 + 半个线宽"附近、盖住线尾；再把线头按三角形内部截掉一段——
+  // 线不会冒出尖尖、也不会从两侧露边，视觉上箭头中轴与线条同向、居中。
   if (style !== 'sketch' && hasEndArrow && sourcePoints.length > 1) {
     endDirection = endTangent(tangentPoints, lookback)
-    const stop = metrics.open ? Math.max(1.5, metrics.length * 0.25) : metrics.length * 0.86
-    line = endDirection
-      ? straightenTail(sourcePoints, endDirection, lookback, stop)
-      : trimPathEnd(sourcePoints, Math.min(stop, total * 0.5))
-  }
-  if (style !== 'sketch' && hasStartArrow && sourcePoints.length > 1) {
-    const stop = metrics.open ? Math.max(1.5, metrics.length * 0.25) : metrics.length * 0.86
-    line = trimPathStart(line, Math.min(stop, total * 0.35))
+    if (endDirection) {
+      // 线头退回三角形内部：底边在离尖 length 处，线越粗越容易从侧边露出，
+      // 线宽大时把退距收到三角形约 3/4 处（再往前就可能从尖尖冒出来）。
+      const halfHalf = metrics.length * 0.5
+      const cut = metrics.open
+        ? 0
+        : Math.min(metrics.length * 0.9, Math.max(halfHalf, metrics.length * 0.86 - baseW * 0.5))
+      line = trimTailAlongDirection(sourcePoints, endDirection, cut)
+    }
   }
   strokePathStyled(ctx, line, style, baseW, color)
   if (hasEndArrow && sourcePoints.length > 1) {
     const direction = endDirection ?? endTangent(tangentPoints, lookback)
     if (direction) {
-      const tip = sourcePoints[sourcePoints.length - 1]
+      // 尖尖顺着线条方向往前伸半个线宽，保证粗线的圆头不会把尖尖整个盖住
+      const end = sourcePoints[sourcePoints.length - 1]
+      const apex = metrics.open ? 0 : Math.min(baseW * 0.6, metrics.length * 0.5)
+      const tip = { x: end.x + direction.x * apex, y: end.y + direction.y * apex }
       drawArrowHeadDir(
         ctx,
         tip.x,

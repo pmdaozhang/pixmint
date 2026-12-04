@@ -1,5 +1,6 @@
 import type { BrowserWindow } from 'electron'
 import type { UsageFeature } from '../../shared/usage'
+import type { ClipboardService } from '../clipboard/service'
 import type { FeedbackService } from '../feedback'
 import type { LicenseService } from '../license/service'
 import type { PlatformServices } from '../platform'
@@ -20,6 +21,8 @@ import type { PinManager } from '../windows/pin'
 export interface IpcContext {
   preloadPath: string
   settingsStore: SettingsStore
+  /** 剪贴板历史服务：窗口关闭时不轮询，打开剪贴板窗口时由 IPC 触发 watch */
+  clipboardService: ClipboardService
   secretStore: SecretStore
   overlayManager: OverlayManager
   pinManager: PinManager
@@ -32,6 +35,8 @@ export interface IpcContext {
   referralService: ReferralService
   applySystemSettings: () => void
   openSettingsWindow: () => void
+  /** 打开剪贴板历史面板（截图工具条、托盘、快捷键共用同一实例） */
+  openClipboardWindow: () => void
   openPurchaseWindow: (feature?: UsageFeature) => void
   /** 打开分享弹框；parent 为发起窗口（购买窗），用于关闭时一并收起 */
   openShareWindow: (parent?: BrowserWindow) => void

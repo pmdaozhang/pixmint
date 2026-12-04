@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>箭头端样式对照</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1e1e22; color: #eee; font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 16px; }
+  .row { margin-bottom: 18px; }
+  .label { color: #9aa; margin-bottom: 4px; }
+  canvas { background: #2b2b30; border-radius: 6px; display: block; }
+</style>
+</head>
+<body>
+<h1>箭头端样式对照（红 = 现在 Pixmint 的效果，蓝 = 图 3 那种饱满实心箭头）</h1>
+<div id="rows"></div>
+<script>
+function drawArrow(ctx, x1, y1, x2, y2, baseW, lengthK, halfK, opts = {}) {
+  const dx = x2 - x1, dy = y2 - y1
+  const len = Math.hypot(dx, dy)
+  const ux = dx / len, uy = dy / len
+  const px = -uy, py = ux
+  const L = Math.max(6, baseW * lengthK)
+  const W = Math.max(2, baseW * halfK)
+  ctx.strokeStyle = opts.color || '#e5484d'
+  ctx.fillStyle = opts.color || '#e5484d'
+  ctx.lineWidth = baseW
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
+  const baseX = x2 - ux * L, baseY = y2 - uy * L
+  if (opts.open) {
+    ctx.lineWidth = Math.max(1.1, baseW * 0.6)
+    ctx.beginPath()
+    ctx.moveTo(baseX + px * W, baseY + py * W)
+    ctx.lineTo(x2, y2)
+    ctx.lineTo(baseX - px * W, baseY - py * W)
+    ctx.stroke()
+    return
+  }
+  ctx.beginPath()
+  ctx.moveTo(x2, y2)
+  ctx.lineTo(baseX + px * W, baseY + py * W)
+  ctx.lineTo(baseX - px * W, baseY - py * W)
+  ctx.closePath()
+  ctx.fill()
+}
+
+const rows = [
+  { name: '① 带箭头（solid 线型，Pixmint 现有）', baseW: 4, lengthK: 4.8, halfK: 1.45, color: '#e5484d' },
+  { name: '② 带箭头（thin 线型 = 空心箭头）', baseW: 2, lengthK: 4.2, halfK: 1.35, open: true, color: '#e5484d' },
+  { name: '③ 双箭头（要去掉的那个）', baseW: 4, lengthK: 4.8, halfK: 1.45, double: true, color: '#e5484d' },
+  { name: '④ 细长锥实心箭头（长 7x、半宽 1.0x，图 4 倾向）', baseW: 4, lengthK: 7, halfK: 1.0, color: '#3b82f6' }
+]
+
+const box = document.getElementById('rows')
+for (const r of rows) {
+  const div = document.createElement('div')
+  div.className = 'row'
+  div.innerHTML = `<div class="label">${r.name}</div>`
+  const cv = document.createElement('canvas')
+  cv.width = 520; cv.height = 90
+  const ctx = cv.getContext('2d')
+  const x1 = 60, y1 = 62, x2 = 440, y2 = 28
+  if (r.double) {
+    drawArrow(ctx, x1, y1, x2, y2, r.baseW, r.lengthK, r.halfK, r)
+    drawArrow(ctx, x2, y2, x1, y1, r.baseW, r.lengthK, r.halfK, r)
+  } else {
+    drawArrow(ctx, x1, y1, x2, y2, r.baseW, r.lengthK, r.halfK, r)
+  }
+  div.appendChild(cv)
+  box.appendChild(div)
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 import type { SnapglassApi } from '../../shared/api'
 import type { FeedbackSubmitInput } from '../../shared/feedback'
 import type { OverlayInit, Settings, UpdateState } from '../../shared/types'
+import type { ClipboardEntry, ClipboardSnapshot } from '../../shared/clipboard'
 
 const initialSettings: Settings = {
   schemaVersion: 1,
@@ -15,6 +16,12 @@ const initialSettings: Settings = {
   translationEndpoint: 'https://api.openai.com/v1',
   translationModel: 'gpt-4o-mini',
   translationTarget: 'zh-CN',
+  clipboardHistoryEnabled: true,
+  clipboardShortcut: 'Ctrl+Shift+V',
+  clipboardLimit: 200,
+  clipboardFreeDays: 2,
+  clipboardProDays: 30,
+  lastSaveDir: '',
   hasTranslationKey: false
 }
 
@@ -71,6 +78,35 @@ function createOverlayInit(): OverlayInit {
   }
 }
 
+/** 剪贴板面板浏览器预览用的假数据，结构必须与主进程一致 */
+function mockClipboardSnapshot(): ClipboardSnapshot {
+  const now = Date.now()
+  const entries = [
+    { id: '1', type: 'text', text: '感谢您的确认，合同附件已在此邮件中，麻烦查收后回复。', source: 'Outlook', createdAt: now - 20000, pinned: true, sizeBytes: 82 },
+    { id: '2', type: 'link', text: 'https://hugproducthub.top/pixmint/download?ref=xhs', source: 'Chrome', createdAt: now - 40000, pinned: true, sizeBytes: 53 },
+    { id: '3', type: 'image', text: '图片', source: 'Pixmint', createdAt: now - 300000, pinned: false, imageWidth: 1240, imageHeight: 760, sizeBytes: 386 * 1024 },
+    { id: '4', type: 'text', text: "SELECT id, name, created_at FROM users WHERE status = 'active' ORDER BY id DESC LIMIT 20;", source: 'Code', createdAt: now - 720000, pinned: false, sizeBytes: 95 },
+    { id: '5', type: 'image', text: '图片', source: '微信', createdAt: now - 1560000, pinned: false, imageWidth: 680, imageHeight: 680, sizeBytes: 142 * 1024 },
+    { id: '6', type: 'text', text: '周五下午三点，3 楼小会议室，产品评审。需要的同学请提前看完 PRD。', source: '微信', createdAt: now - 3600000, pinned: false, sizeBytes: 66 },
+    { id: '7', type: 'file', text: 'C:/Users/Administrator/Desktop/2026-Q4 预算表.xlsx', files: ['C:/Users/Administrator/Desktop/2026-Q4 预算表.xlsx', 'C:/Users/Administrator/Desktop/报价单_v3.pdf'], source: 'explorer', createdAt: now - 7200000, pinned: false },
+    { id: '8', type: 'link', text: 'https://github.com/anthropics/claude-code/issues/12345', source: 'Edge', createdAt: now - 10800000, pinned: false, sizeBytes: 55 }
+  ] as ClipboardEntry[]
+  return {
+    entries,
+    counts: {
+      all: entries.length,
+      pinned: entries.filter((e) => e.pinned).length,
+      text: entries.filter((e) => e.type === 'text').length,
+      image: entries.filter((e) => e.type === 'image').length,
+      link: entries.filter((e) => e.type === 'link').length,
+      file: entries.filter((e) => e.type === 'file').length
+    },
+    freeWindowDays: 2,
+    proWindowDays: 30,
+    pro: false
+  }
+}
+
 const api = {
   settings: {
     get: async (): Promise<Settings> => ({ ...settings }),
@@ -90,8 +126,8 @@ const api = {
     info: async () => ({
       version: '0.3.7-dev',
       platform: 'win32',
-      logPath: 'D:\\AI project\\audio_type\\_snapglass_app\\test-results\\dev\\snapglass.log',
-      crashReportsDir: 'D:\\AI project\\audio_type\\_snapglass_app\\test-results\\dev\\crash-reports',
+      logPath: 'D:\\AI project\\Pixmint\\test-results\\dev\\snapglass.log',
+      crashReportsDir: 'D:\\AI project\\Pixmint\\test-results\\dev\\crash-reports',
       crashReportCount: 0,
       latestCrashFile: null,
       latestCrashAt: null,
@@ -241,11 +277,48 @@ const api = {
     },
     resize: () => {}
   },
+  clipboardHistory: {
+    get: async () => mockClipboardSnapshot(),
+    start: async () => mockClipboardSnapshot(),
+    paste: async () => 'pasted' as const,
+    copy: async () => {},
+    pin: async () => mockClipboardSnapshot(),
+    remove: async () => mockClipboardSnapshot(),
+    clear: async () => mockClipboardSnapshot(),
+    openWindow: () => {},
+    close: () => {},
+    onChanged: () => () => {},
+    onRefresh: () => () => {}
+  },
+  recorder: {
+    onCommand: () => () => {},
+    begin: async () => ({ ok: false, message: 'browser preview' }),
+    state: () => {},
+    gifDone: () => {},
+    videoBegin: async () => ({ ok: false }),
+    videoChunk: () => {},
+    videoDone: () => {},
+    videoFailed: () => {},
+    dismiss: () => {}
+  },
+  recorderControl: { ready: async () => {}, onState: () => () => {}, command: () => {} },
+  recorderPreview: {
+    ready: async () => null,
+    readFile: async () => new Uint8Array(),
+    save: async () => null,
+    copy: async () => {},
+    retry: () => {},
+    close: () => {},
+    openFolder: () => {}
+  },
   overlay: {
     ready: async (): Promise<OverlayInit> => createOverlayInit(),
+    warmEditDone: () => {},
+    onCommand: () => () => {},
     onInit: () => () => {},
     onPrepare: () => () => {},
     onReset: () => () => {},
+    onWarmEdit: () => () => {},
     prepared: () => {},
     rendererReady: () => {},
     heartbeat: () => {},

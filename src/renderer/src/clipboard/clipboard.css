@@ -1,0 +1,527 @@
+/*
+ * 剪贴板历史面板：Windows 11 实底皮肤，尺寸与内核值跟随 demos/P17-clipboard-history-demo-v2-win11.html。
+ * 外壳留 28px 透明阴影边距（与设置窗、反馈窗一致），面板本身 420×600。
+ * 只使用 tokens.css / win11.css 已有的语义色，不另起一套颜色。
+ */
+
+.clip-shell {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.clip-panel {
+  position: relative;
+  width: 420px;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ---------- 标题 ---------- */
+.clip-head {
+  display: flex;
+  align-items: center;
+  padding: 10px 8px 0 16px;
+}
+
+.clip-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.clip-title small {
+  margin-left: 8px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.clip-close {
+  margin-left: auto;
+  width: 40px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.clip-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+/* ---------- 搜索 + 筛选 ---------- */
+.clip-tools {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px 10px;
+}
+
+.clip-search {
+  position: relative;
+  flex: 1;
+}
+
+.clip-search > svg {
+  position: absolute;
+  left: 13px;
+  top: 11px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.clip-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px 0 36px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  outline: none;
+  user-select: text;
+}
+
+.clip-search input::placeholder {
+  color: var(--text-3);
+}
+
+.clip-search input:hover {
+  border-color: #b8b8b8;
+}
+
+.clip-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.clip-filter-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: var(--bg-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.clip-filter-btn:hover {
+  background: var(--bg-3);
+  color: var(--text);
+  border-color: #b8b8b8;
+}
+
+.clip-filter-btn.active,
+.clip-filter-btn[aria-expanded='true'] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.clip-chev {
+  display: inline-flex;
+  opacity: 0.55;
+  transition: transform 0.15s ease-out;
+}
+
+.clip-filter-btn[aria-expanded='true'] .clip-chev {
+  transform: rotate(180deg);
+}
+
+.clip-filter-pop {
+  position: absolute;
+  right: 10px;
+  top: 52px;
+  z-index: 20;
+  width: 224px;
+  padding: 10px;
+  background: var(--pop-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.clip-fp-title {
+  padding: 2px 6px 6px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.clip-fp-group {
+  display: grid;
+  gap: 2px;
+}
+
+.clip-fp-group button {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.clip-fp-group button:hover {
+  background: var(--bg-3);
+}
+
+.clip-fp-group button.on {
+  color: var(--accent);
+}
+
+.clip-fp-group b,
+.clip-fp-check b {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.clip-fp-group button.on b {
+  color: var(--accent);
+}
+
+.clip-fp-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 8px 8px;
+  cursor: pointer;
+}
+
+.clip-fp-check:hover {
+  background: var(--bg-3);
+}
+
+.clip-fp-check input {
+  accent-color: var(--accent);
+}
+
+/* ---------- 列表 ---------- */
+.clip-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #c4c4c4 transparent;
+}
+
+[data-theme='dark'] .clip-list {
+  scrollbar-color: #555 transparent;
+}
+
+.clip-list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.clip-list::-webkit-scrollbar-thumb {
+  background: #c4c4c4;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--bg);
+}
+
+[data-theme='dark'] .clip-list::-webkit-scrollbar-thumb {
+  background: #555;
+}
+
+.clip-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.clip-item:hover {
+  background: var(--hover-row);
+}
+
+.clip-item.active {
+  background: var(--selected-bg);
+}
+
+.clip-item.active .clip-preview,
+.clip-item.active .clip-sub {
+  color: var(--selected-text);
+}
+
+.clip-thumb {
+  flex: none;
+  width: 54px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.clip-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.clip-thumb-empty {
+  width: 16px;
+  height: 2px;
+  background: var(--text-3);
+  opacity: 0.4;
+}
+
+.clip-meta {
+  min-width: 0;
+  flex: 1;
+  min-height: 36px;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  justify-content: center;
+}
+
+.clip-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.clip-preview.mono {
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.clip-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.clip-sub svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* 悬停时出现、只显示图标 */
+.clip-actions {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  padding: 1px;
+  border-radius: 6px;
+  background: var(--hover-row);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease-out;
+}
+
+.clip-item:hover .clip-actions,
+.clip-item:focus-within .clip-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.clip-item.active .clip-actions {
+  background: var(--selected-bg);
+}
+
+.clip-actions button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.clip-actions button:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--text);
+}
+
+[data-theme='dark'] .clip-actions button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.clip-actions button.on {
+  color: var(--accent);
+}
+
+.clip-actions button.danger:hover {
+  background: #fde7e9;
+  color: #c42b1c;
+}
+
+[data-theme='dark'] .clip-actions button.danger:hover {
+  background: #442726;
+  color: #ff99a4;
+}
+
+.clip-actions button:focus-visible,
+.clip-close:focus-visible,
+.clip-filter-btn:focus-visible,
+.clip-link-btn:focus-visible,
+.clip-fp-group button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.clip-empty {
+  padding: 48px 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.clip-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ---------- 底部 ---------- */
+.clip-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 10px;
+}
+
+.clip-retention {
+  flex: 1;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+/* 升级按钮：会员金色 + 下划线，与购买窗里的会员金色一致（member-welcome.css 的 --mw-gold） */
+.clip-panel {
+  --member-gold: #c08a1e;
+  --member-gold-hover: #8a5a00;
+  --member-gold-soft: #fdf4dd;
+}
+
+[data-theme='dark'] .clip-panel {
+  --member-gold: #f0c466;
+  --member-gold-hover: #ffd98a;
+  --member-gold-soft: #3a2f1b;
+}
+
+.clip-upgrade {
+  padding: 0 1px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--member-gold);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.clip-upgrade:hover {
+  color: var(--member-gold-hover);
+  background: var(--member-gold-soft);
+}
+
+.clip-upgrade:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.clip-link-btn {
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--text-3);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.clip-link-btn:hover {
+  color: #c42b1c;
+  background: var(--bg-3);
+}
+
+.clip-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  max-width: 360px;
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clip-chev,
+  .clip-actions {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 # Pixmint 项目规则
 
-> 流程规则以工作区根 `../AGENTS.md` 为准；本文件只写 Pixmint 的项目差异。
+> 流程规则以工作区根 `../AGENTS.md`（开发通用）和全局 `~/.claude/CLAUDE.md` 为准；本文件只写 Pixmint 自己的技术栈、命令、约定和验证方式，不复制通用流程条款。
 
 ## 技术栈
 
@@ -48,18 +48,17 @@ pnpm soak:memory
 - 进程名是 **`electron.exe`**，不是安装版的 `Pixmint.exe`；自检：`node scripts/pixmint-dev-status.mjs`。
 - 呼出截图覆盖层：按 `F1`；关闭：托盘「退出」。
 - 已有实例时先退出再启动，避免单例唤醒。
+- **会员 / 非会员切换**：启动时带环境变量 `PIXMINT_DEV_LICENSE=free`（非会员）或 `pro`（强制会员），不带则按本机真实授权。切换前必须关掉所有已运行的开发版（包含其他会话启动的），再启动，并用 `window.snapglass.license.status()` 和 `clipboardHistory.get()` 实测 `pro` 的值，确认后才反馈用户；不要只凭代码或日志推断。安装版 `Pixmint.exe` 和开发版共用单例锁：交付前必须确认安装版已退出（`Stop-Process -Name Pixmint -Force`），再启动开发版并用 `node scripts/pixmint-dev-status.mjs` 核验，最后告诉用户怎么打开入口；不要只报告“代码完成”。
 
 ## 开发纪律
 
-- 先复述确认，再路由，再进入实现。
+- 改交互或组件前，先按工作区根「设计相关」节的 Demo 规则出 Demo 给用户确认。
 - 写代码前先读目标文件完整内容，列出影响范围与不修改文件。
-- 改动超过 3 个文件先列计划等待确认。
 - 只修改计划内文件，禁止顺手优化计划外文件。
 - 不修改 `playground/`、`reference/`、`PRD.md`，除非用户明确要求。
-- 每个功能必须配单测或 E2E；提交前至少运行 `pnpm typecheck`、`pnpm test`、`pnpm build`。
+- 每个功能必须配单测或 E2E；交付前运行 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1 -Path .`（typecheck + test + build + CHANGELOG 检查），有 FAIL 不得声称完成。
 - 文档更新（CHANGELOG + ROADMAP）在验证通过后、Code Review 前完成。
-- 迭代回顾与发布门禁以工作区根 AGENTS.md 为准；项目基线见 `docs/reviews/baseline.json`，回归映射见 `docs/regression-map.md`。红色项未清零不得发版。
-- 交付前运行 `..\scripts\verify.ps1 -Path .`；发布前运行 `node ..\scripts\review\release-gate.mjs --project .`。
+- 发布前在项目根运行 `node scripts\review\release-gate.mjs --project .`，通过才可发布；项目基线见 `docs/reviews/baseline.json`，回归映射见 `docs/regression-map.md`。
 
 ## 资源与长跑验证
 

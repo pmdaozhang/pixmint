@@ -5,14 +5,14 @@
  * 背景：开发版（`pnpm dev`）的进程名是 electron.exe，不是安装版的 Pixmint.exe，
  *       按 Pixmint.exe 查会误判“没起来”。
  * 用法：`node scripts/pixmint-dev-status.mjs`
- * 结论：输出开发版进程（命令行含 _snapglass_app 的 electron.exe）与日志尾部。
+ * 结论：输出开发版进程（命令行含 Pixmint 的 electron.exe）与日志尾部。
  */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-const MARKER = '_snapglass_app'
+const MARKER = 'Pixmint'
 
 let raw = ''
 try {

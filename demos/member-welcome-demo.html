@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixmint 终身会员</title>
+<style>
+  /* 设计基调：沿用应用内的 Win11 浅灰/深灰窗口表面，会员态用暖金点缀。 */
+  :root {
+    --stage: #e9edf3;
+    --stage-glow: rgba(232, 182, 76, 0.18);
+    --surface: #ffffff;
+    --surface-2: #f5f5f5;
+    --surface-3: #efefef;
+    --text: #1a1a1a;
+    --text-2: #5c5c5c;
+    --text-3: #8a8a8a;
+    --border: #e5e5e5;
+    --border-strong: #d6d6d6;
+    --accent: #0067c0;
+    --accent-soft: #e6f0fa;
+    --gold: #c08a1e;
+    --gold-strong: #8a5a00;
+    --gold-soft: #fdf4dd;
+    --gold-ring: rgba(192, 138, 30, 0.28);
+    --confetti-gold: #e6a817;
+    --confetti-blue: #3d9fe0;
+    --danger: #b42318;
+    --danger-soft: #fdecea;
+    --shadow: 0 18px 50px rgba(22, 30, 42, 0.18), 0 2px 6px rgba(22, 30, 42, 0.08);
+    --shadow-sm: 0 1px 3px rgba(22, 30, 42, 0.1);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --stage: #14171c;
+      --stage-glow: rgba(232, 182, 76, 0.12);
+      --surface: #242424;
+      --surface-2: #2d2d2d;
+      --surface-3: #333333;
+      --text: #ffffff;
+      --text-2: #c5c5c5;
+      --text-3: #8a8a8a;
+      --border: #3a3a3a;
+      --border-strong: #4a4a4a;
+      --accent: #4cc2ff;
+      --accent-soft: #1f3a52;
+      --gold: #f0c466;
+      --gold-strong: #ffd98a;
+      --gold-soft: #3a2f1b;
+      --gold-ring: rgba(240, 196, 102, 0.3);
+      --confetti-gold: #f6c94f;
+      --confetti-blue: #4cc2ff;
+      --danger: #ff8a80;
+      --danger-soft: #3b2321;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --stage: #14171c;
+    --stage-glow: rgba(232, 182, 76, 0.12);
+    --surface: #242424;
+    --surface-2: #2d2d2d;
+    --surface-3: #333333;
+    --text: #ffffff;
+    --text-2: #c5c5c5;
+    --text-3: #8a8a8a;
+    --border: #3a3a3a;
+    --border-strong: #4a4a4a;
+    --accent: #4cc2ff;
+    --accent-soft: #1f3a52;
+    --gold: #f0c466;
+    --gold-strong: #ffd98a;
+    --gold-soft: #3a2f1b;
+    --gold-ring: rgba(240, 196, 102, 0.3);
+    --confetti-gold: #f6c94f;
+    --confetti-blue: #4cc2ff;
+    --danger: #ff8a80;
+    --danger-soft: #3b2321;
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--stage);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(520px 420px at 50% 30%, var(--stage-glow), transparent 70%);
+    pointer-events: none;
+  }
+
+  .stage {
+    width: min(480px, 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 预览工具条：正式应用里不存在，仅用于设计稿切换主题 */
+  .demo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0 4px;
+  }
+  .demo-label {
+    font-size: 12px;
+    color: var(--text-2);
+    letter-spacing: 0.02em;
+  }
+  .seg {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font: inherit;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* 应用窗口 */
+  .window {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .win-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .brand svg { width: 22px; height: 22px; color: var(--text); }
+  .close {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .close:hover { background: var(--surface-2); color: var(--text); }
+  .close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .win-body {
+    padding: 4px 20px 2px;
+    overflow-y: auto;
+    max-height: min(760px, calc(100vh - 150px));
+  }
+
+  /* 顶部恭喜区 */
+  .hero {
+    text-align: center;
+    padding: 18px 0 14px;
+  }
+  .crown-stage {
+    position: relative;
+    width: 100%;
+    height: 184px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin: 0 auto 6px;
+  }
+  .confetti-cloud {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 280px;
+    height: 184px;
+    transform: translateX(-50%);
+    overflow: visible;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .crown-emoji {
+    position: relative;
+    z-index: 2;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+    font-size: 80px;
+    line-height: 1;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16));
+  }
+
+  /* 围绕皇冠的彩屑：上方为主，两侧少量，和皇冠留出呼吸距离 */
+  .cloud-piece {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cloud-in 0.65s cubic-bezier(0.2, 0.8, 0.25, 1.1) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  .cloud-float {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cloud-float 4.4s ease-in-out infinite both;
+    animation-delay: var(--fd, 1.1s);
+  }
+  @keyframes cloud-in {
+    0% { opacity: 0; transform: translateY(14px) scale(0.35); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes cloud-float {
+    0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+    50% { transform: translateY(-3px) rotate(calc(var(--rot, 0deg) + 5deg)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud-piece { animation: none; opacity: 1; }
+    .cloud-float { animation: none; transform: rotate(var(--rot, 0deg)); }
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .hero p {
+    margin: 0 auto;
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-2);
+    text-wrap: balance;
+  }
+  .perks {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+  }
+  .perks li {
+    font-size: 12px;
+    color: var(--gold-strong);
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-ring);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 分区 */
+  .block {
+    padding: 13px 0;
+    border-top: 1px solid var(--border);
+  }
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .block h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+  .block-head .hint,
+  .block-head .tag {
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  .code-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .code {
+    flex: 1;
+    min-width: 0;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .soft-btn,
+  .ghost-danger {
+    appearance: none;
+    font: inherit;
+    font-size: 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .soft-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 11px;
+  }
+  .soft-btn:hover { background: var(--surface-3); }
+  .soft-btn:focus-visible,
+  .ghost-danger:focus-visible,
+  .primary:focus-visible,
+  .link-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  /* 与激活码同款的一行信息 */
+  .info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .info-label {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .info-value {
+    min-width: 0;
+    font-size: 13px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 设备列表 */
+  .devices { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .device {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .device:last-child { border-bottom: 0; padding-bottom: 0; }
+  .device-ico {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .device-ico svg { width: 17px; height: 17px; }
+  .device-main { flex: 1; min-width: 0; }
+  .device-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .current-tag {
+    flex: 0 0 auto;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .device-sub {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 2px;
+  }
+  .ghost-danger {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-3);
+    padding: 5px 9px;
+  }
+  .ghost-danger:hover { color: var(--danger); background: var(--danger-soft); }
+  .device.leaving {
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  /* 分享 */
+  .share p {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.7;
+  }
+  .link-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .link-row code {
+    flex: 1;
+    min-width: 0;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 12px;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .link-btn {
+    appearance: none;
+    font: inherit;
+    font-size: 12px;
+    border: 0;
+    border-radius: 7px;
+    padding: 6px 12px;
+    background: var(--accent);
+    color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .link-btn:hover { filter: brightness(1.08); }
+  .win-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .primary {
+    appearance: none;
+    font: inherit;
+    font-size: 13px;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 22px;
+    background: var(--accent);
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .primary:hover { filter: brightness(1.08); }
+
+  .demo-note {
+    margin: 0 auto;
+    font-size: 11px;
+    color: var(--text-3);
+    text-align: center;
+  }
+
+  /* 解绑确认弹框 */
+  [hidden] { display: none !important; }
+  .confirm-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(0, 0, 0, 0.34);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .confirm-card {
+    width: 100%;
+    max-width: 300px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 18px;
+  }
+  .confirm-card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .confirm-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+  .confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .confirm-btn {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+  .btn-danger {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 16px;
+    background: #c4312a;
+    color: #ffffff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-danger:hover { filter: brightness(1.08); }
+  .btn-danger:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* 提示条 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    background: rgba(28, 28, 28, 0.92);
+    color: #ffffff;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 20;
+    max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 420px) {
+    .win-body { padding: 4px 16px 2px; max-height: none; }
+    .hero h1 { font-size: 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .device.leaving { transition: none; }
+    .toast { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="demo-bar">
+      <span class="demo-label">Pixmint 终身会员 · 设计稿</span>
+      <div class="seg" role="group" aria-label="预览主题">
+        <button type="button" data-theme-btn="system" aria-pressed="true">跟随系统</button>
+        <button type="button" data-theme-btn="light" aria-pressed="false">浅色</button>
+        <button type="button" data-theme-btn="dark" aria-pressed="false">深色</button>
+      </div>
+    </div>
+
+    <section class="window" role="dialog" aria-label="终身会员">
+      <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+
+      <header class="win-head">
+        <div class="brand">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 7.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="9.2" cy="12.8" r="1.1" fill="currentColor"/>
+            <circle cx="14.8" cy="12.8" r="1.1" fill="currentColor"/>
+            <path d="M17 3.5h3.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span>Pixmint</span>
+        </div>
+        <button class="close" type="button" id="closeBtn" aria-label="关闭">×</button>
+      </header>
+
+      <div class="win-body">
+        <div class="hero">
+          <div class="crown-stage">
+            <svg class="confetti-cloud" viewBox="0 0 280 184" aria-hidden="true">
+              <!-- 彩屑围绕皇冠：上方密集一些，两侧少量，离皇冠保留约 15px 距离 -->
+              <g transform="translate(140 46)"><g class="cloud-piece" style="--d: 0ms"><g class="cloud-float" style="--rot: -6deg; --fd: 1.2s"><path d="M-7 2 Q-3.5 -4 0 2 T7 2" fill="none" stroke="#e0524a" stroke-width="2.6" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(106 50)"><g class="cloud-piece" style="--d: 90ms"><g class="cloud-float" style="--rot: 14deg; --fd: 0.7s"><rect x="-4" y="-4" width="8" height="8" rx="1.5" fill="#57c785"/></g></g></g>
+              <g transform="translate(174 44)"><g class="cloud-piece" style="--d: 40ms"><g class="cloud-float" style="--rot: -12deg; --fd: 1.6s"><polygon points="0,-6 6,4 -6,4" fill="#f2994a"/></g></g></g>
+              <g transform="translate(82 62)"><g class="cloud-piece" style="--d: 140ms"><g class="cloud-float" style="--rot: 8deg; --fd: 0.9s"><path d="M-7 7 C-9 -2 -1 -7 2 0 C5 7 -3 11 -7 6" fill="none" stroke="#f2c044" stroke-width="2.6" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(200 60)"><g class="cloud-piece" style="--d: 60ms"><g class="cloud-float" style="--rot: -20deg; --fd: 1.8s"><rect x="-3.5" y="-3.5" width="7" height="7" rx="1" fill="#8b6cf0"/></g></g></g>
+              <g transform="translate(124 66)"><g class="cloud-piece" style="--d: 180ms"><g class="cloud-float" style="--rot: 24deg; --fd: 0.5s"><rect x="-3.5" y="-6" width="7" height="12" rx="1.5" fill="#f2994a"/></g></g></g>
+              <g transform="translate(162 72)"><g class="cloud-piece" style="--d: 110ms"><g class="cloud-float" style="--rot: 4deg; --fd: 1.4s"><path d="M-6 3 A6 6 0 0 1 6 3" fill="none" stroke="#e0524a" stroke-width="2.6" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(140 86)"><g class="cloud-piece" style="--d: 240ms"><g class="cloud-float" style="--rot: 32deg; --fd: 0.8s"><rect x="-2.75" y="-2.75" width="5.5" height="5.5" rx="1" fill="#4a90e2"/></g></g></g>
+              <g transform="translate(98 88)"><g class="cloud-piece" style="--d: 30ms"><g class="cloud-float" style="--rot: 16deg; --fd: 1.7s"><polygon points="0,-4 4,3 -4,3" fill="#e0524a"/></g></g></g>
+              <g transform="translate(184 90)"><g class="cloud-piece" style="--d: 160ms"><g class="cloud-float" style="--rot: -14deg; --fd: 0.6s"><path d="M-6 2 Q-3 -3 0 2 T6 2" fill="none" stroke="#57c785" stroke-width="2.4" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(64 108)"><g class="cloud-piece" style="--d: 200ms"><g class="cloud-float" style="--rot: -8deg; --fd: 1.1s"><path d="M-6 6 C-8 -2 -1 -6 2 0 C4 6 -2 10 -6 5" fill="none" stroke="#f2994a" stroke-width="2.6" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(216 106)"><g class="cloud-piece" style="--d: 130ms"><g class="cloud-float" style="--rot: 10deg; --fd: 1.9s"><path d="M-6 2 Q-3 -3 0 2 T6 2" fill="none" stroke="#4a90e2" stroke-width="2.4" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(74 138)"><g class="cloud-piece" style="--d: 260ms"><g class="cloud-float" style="--rot: 24deg; --fd: 0.7s"><rect x="-3" y="-3" width="6" height="6" rx="1" fill="#8b6cf0"/></g></g></g>
+              <g transform="translate(204 136)"><g class="cloud-piece" style="--d: 190ms"><g class="cloud-float" style="--rot: -16deg; --fd: 1.3s"><polygon points="0,-4.5 5,3.5 -5,3.5" fill="#f2c044"/></g></g></g>
+              <g transform="translate(80 158)"><g class="cloud-piece" style="--d: 100ms"><g class="cloud-float" style="--rot: 6deg; --fd: 1.5s"><path d="M-5 2.5 A5 5 0 0 1 5 2.5" fill="none" stroke="#57c785" stroke-width="2.4" stroke-linecap="round"/></g></g></g>
+              <g transform="translate(198 156)"><g class="cloud-piece" style="--d: 70ms"><g class="cloud-float" style="--rot: 0deg; --fd: 1s"><circle r="2.8" fill="#4a90e2"/></g></g></g>
+            </svg>
+            <span class="crown-emoji" aria-hidden="true">👑</span>
+          </div>
+          <h1>您已是终身会员</h1>
+          <p>感谢支持 Pixmint，所有功能已永久解锁！</p>
+          <ul class="perks">
+            <li>终身有效</li>
+            <li>不限次数</li>
+            <li>最多 5 台设备</li>
+          </ul>
+        </div>
+
+        <section class="block">
+          <div class="block-head">
+            <h2>激活码</h2>
+          </div>
+          <div class="code-row">
+            <span class="code" id="codeValue">PXMT-••••-••••-7K2F</span>
+            <button class="soft-btn" type="button" id="copyCode">复制</button>
+          </div>
+          <div class="info-row">
+            <span class="info-label">绑定邮箱</span>
+            <span class="info-value">dev@pixmint.local</span>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="block-head">
+            <h2>设备管理</h2>
+            <span class="hint" id="deviceCount">2 / 5</span>
+          </div>
+          <ul class="devices" id="deviceList">
+            <li class="device" data-current="true">
+              <span class="device-ico">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="11" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M8 20h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="device-main">
+                <div class="device-name">这台电脑 <span class="current-tag">当前设备</span></div>
+                <div class="device-sub">Windows 11 · 正在使用</div>
+              </div>
+            </li>
+            <li class="device">
+              <span class="device-ico">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="12" rx="1.6" stroke="currentColor" stroke-width="1.7"/>
+                  <path d="M2 19h20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <div class="device-main">
+                <div class="device-name">办公台式机</div>
+                <div class="device-sub">Windows 10 · 3 天前活跃</div>
+              </div>
+              <button class="ghost-danger" type="button" data-unbind>解绑</button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="block share">
+          <div class="block-head">
+            <h2>分享给朋友</h2>
+          </div>
+          <p>把链接发给朋友，对方在浏览器里打开就会开始下载最新版 Pixmint。</p>
+          <div class="link-row">
+            <code>pixmint.hugproducthub.top/download</code>
+            <button class="link-btn" type="button" id="copyLink">复制链接</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="win-foot">
+        <button class="primary" type="button" id="doneBtn">完成</button>
+      </footer>
+
+      <div class="confirm-backdrop" id="confirmBackdrop" hidden>
+        <div class="confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+          <h3 id="confirmTitle">解绑这台设备？</h3>
+          <p id="confirmDesc">解绑后，该设备需要重新输入激活码才能使用。</p>
+          <div class="confirm-actions">
+            <button class="soft-btn confirm-btn" type="button" id="cancelUnbind">取消</button>
+            <button class="btn-danger" type="button" id="confirmUnbind">解绑</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="demo-note">设计稿 · 彩带动效、显示/复制、解绑均可交互</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const FULL_CODE = 'PXMT-8F3A-2C91-7K2F'
+      const SHARE_LINK = 'https://pixmint.hugproducthub.top/download'
+
+      const toastEl = document.getElementById('toast')
+      let toastTimer = 0
+      function toast(text) {
+        toastEl.textContent = text
+        toastEl.classList.add('show')
+        clearTimeout(toastTimer)
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900)
+      }
+
+      async function copyText(text, okText) {
+        try {
+          await navigator.clipboard.writeText(text)
+          toast(okText)
+        } catch {
+          const ta = document.createElement('textarea')
+          ta.value = text
+          ta.setAttribute('readonly', '')
+          ta.style.position = 'fixed'
+          ta.style.opacity = '0'
+          document.body.appendChild(ta)
+          ta.select()
+          try {
+            document.execCommand('copy')
+            toast(okText)
+          } catch {
+            toast('复制失败，请手动选择文本')
+          }
+          ta.remove()
+        }
+      }
+
+      // 激活码：界面保持打码，复制按钮复制完整码
+      document.getElementById('copyCode').addEventListener('click', () => {
+        void copyText(FULL_CODE, '激活码已复制，请妥善保存')
+      })
+
+      document.getElementById('copyLink').addEventListener('click', () => {
+        void copyText(SHARE_LINK, '分享链接已复制')
+      })
+
+      // 设备解绑：弹框确认后再解绑
+      const countEl = document.getElementById('deviceCount')
+      function syncCount() {
+        const used = document.querySelectorAll('#deviceList .device').length
+        countEl.textContent = used + ' / 5'
+      }
+
+      const backdrop = document.getElementById('confirmBackdrop')
+      const cancelBtn = document.getElementById('cancelUnbind')
+      const confirmBtn = document.getElementById('confirmUnbind')
+      let pendingRow = null
+      let lastTrigger = null
+
+      function openConfirm(row, trigger) {
+        pendingRow = row
+        lastTrigger = trigger
+        backdrop.hidden = false
+        cancelBtn.focus()
+      }
+      function closeConfirm() {
+        backdrop.hidden = true
+        pendingRow = null
+        if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus()
+      }
+
+      document.querySelectorAll('[data-unbind]').forEach((btn) => {
+        btn.addEventListener('click', () => openConfirm(btn.closest('.device'), btn))
+      })
+      cancelBtn.addEventListener('click', closeConfirm)
+      confirmBtn.addEventListener('click', () => {
+        const row = pendingRow
+        if (!row) return
+        row.classList.add('leaving')
+        setTimeout(() => {
+          row.remove()
+          syncCount()
+          toast('已解绑该设备')
+        }, 220)
+        closeConfirm()
+      })
+      backdrop.addEventListener('click', (event) => {
+        if (event.target === backdrop) closeConfirm()
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !backdrop.hidden) closeConfirm()
+      })
+
+      document.getElementById('doneBtn').addEventListener('click', () => {
+        toast('设计稿：实际应用里会关闭窗口')
+      })
+      document.getElementById('closeBtn').addEventListener('click', () => {
+        toast('设计稿：实际应用里会关闭窗口')
+      })
+
+      // 主题切换（仅设计稿）
+      const root = document.documentElement
+      const themeButtons = document.querySelectorAll('[data-theme-btn]')
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.themeBtn
+          if (mode === 'system') root.removeAttribute('data-theme')
+          else root.setAttribute('data-theme', mode)
+          themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+        })
+      })
+
+      // 彩带 + 烟花：打开时播放一次
+      const canvas = document.getElementById('confetti')
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      let particles = []
+      let raf = 0
+      let dpr = 1
+
+      function sizeCanvas() {
+        const rect = canvas.getBoundingClientRect()
+        dpr = Math.min(window.devicePixelRatio || 1, 2)
+        canvas.width = Math.round(rect.width * dpr)
+        canvas.height = Math.round(rect.height * dpr)
+      }
+
+      function colors() {
+        const styles = getComputedStyle(root)
+        return [
+          styles.getPropertyValue('--gold').trim() || '#e8b64c',
+          styles.getPropertyValue('--gold-strong').trim() || '#f6d78a',
+          styles.getPropertyValue('--accent').trim() || '#4cc2ff',
+          '#ffffff'
+        ]
+      }
+
+      function burst(x, y, palette) {
+        const count = 46
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.12
+          const speed = 110 + Math.random() * 190
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 40,
+            size: 3 + Math.random() * 4,
+            color: palette[i % palette.length],
+            life: 0,
+            ttl: 1.5 + Math.random() * 0.5,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 12,
+            shape: Math.random() < 0.55 ? 'ribbon' : 'dot'
+          })
+        }
+      }
+
+      function rain(palette, width) {
+        for (let i = 0; i < 26; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: -20 - Math.random() * 80,
+            vx: (Math.random() - 0.5) * 40,
+            vy: 90 + Math.random() * 90,
+            size: 4 + Math.random() * 4,
+            color: palette[i % palette.length],
+            life: 0,
+            ttl: 2.2 + Math.random() * 0.8,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 8,
+            shape: 'ribbon'
+          })
+        }
+      }
+
+      function tick(prev) {
+        const now = performance.now()
+        const dt = Math.min((now - prev) / 1000, 0.05)
+        const ctx = canvas.getContext('2d')
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ctx.save()
+        ctx.scale(dpr, dpr)
+        const w = canvas.width / dpr
+        const h = canvas.height / dpr
+        particles = particles.filter((p) => {
+          p.life += dt
+          if (p.life >= p.ttl) return false
+          p.vy += 260 * dt
+          p.vx *= 0.995
+          p.x += p.vx * dt
+          p.y += p.vy * dt
+          p.rot += p.vr * dt
+          const fade = Math.max(0, 1 - p.life / p.ttl)
+          ctx.globalAlpha = fade
+          ctx.fillStyle = p.color
+          ctx.translate(p.x, p.y)
+          ctx.rotate(p.rot)
+          if (p.shape === 'ribbon') ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2)
+          else {
+            ctx.beginPath()
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2)
+            ctx.fill()
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+          return p.y < h + 40 && p.x > -40 && p.x < w + 40
+        })
+        ctx.restore()
+        if (particles.length > 0) {
+          raf = requestAnimationFrame(() => tick(now))
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          raf = 0
+        }
+      }
+
+      function playConfetti() {
+        if (reduceMotion) return
+        sizeCanvas()
+        const palette = colors()
+        const w = canvas.width / dpr
+        const h = canvas.height / dpr
+        burst(w * 0.28, h * 0.22, palette)
+        setTimeout(() => burst(w * 0.72, h * 0.18, palette), 220)
+        setTimeout(() => burst(w * 0.5, h * 0.3, palette), 440)
+        rain(palette, w)
+        if (!raf) raf = requestAnimationFrame(() => tick(performance.now()))
+      }
+
+      window.addEventListener('resize', () => {
+        if (!raf) sizeCanvas()
+      })
+      setTimeout(playConfetti, 260)
+    })()
+  </script>
+</body>
+</html>

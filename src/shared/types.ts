@@ -44,6 +44,14 @@ export interface Settings {
   translationEndpoint: string
   translationModel: string
   translationTarget: 'zh-CN' | 'en-US'
+  /** 最近一次成功保存文件所在的文件夹；保存对话框默认打开这里 */
+  lastSaveDir: string
+  /** 剪贴板历史：总开关、打开面板的快捷键、最多保留条数 */
+  clipboardHistoryEnabled: boolean
+  clipboardShortcut: string
+  clipboardLimit: number
+  clipboardFreeDays: number
+  clipboardProDays: number
   hasTranslationKey?: boolean
 }
 

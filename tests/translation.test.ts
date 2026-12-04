@@ -23,7 +23,13 @@ const settings: Settings = {
   translationProvider: 'openai',
   translationEndpoint: 'https://api.example.com/v1',
   translationModel: 'test-model',
-  translationTarget: 'zh-CN'
+  translationTarget: 'zh-CN',
+  clipboardHistoryEnabled: true,
+  clipboardShortcut: 'Ctrl+Shift+V',
+  clipboardLimit: 200,
+  clipboardFreeDays: 2,
+  clipboardProDays: 30,
+  lastSaveDir: ''
 }
 
 describe('translation requests', () => {

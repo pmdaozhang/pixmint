@@ -21,6 +21,7 @@ import type { OverlayManager } from '../windows/overlay'
 import type { PinManager } from '../windows/pin'
 import type { StatusToast } from '../windows/status-toast'
 import { formatStamp } from '../runtime/format-stamp'
+import { rememberSaveDir, showSaveDialogRemembering } from '../save-dir'
 import { t } from '../../shared/i18n'
 
 /**
@@ -40,6 +41,9 @@ export interface CaptureDeps {
   usageService: UsageService
   getTray: () => Tray | null
   isFastCaptureSmoke: boolean
+  /** 剪贴板历史：开启时把截图也记入历史 */
+  clipboardHistoryEnabled: () => boolean
+  recordClipboardImage: (png: Buffer, width: number, height: number) => void
 }
 
 export async function startCapture(
@@ -176,6 +180,27 @@ async function isFullscreenForeground(deps: CaptureDeps, display: Display): Prom
 }
 
 
+/**
+ * 把 Pixmint 自己产出的截图直接写入剪贴板历史。
+ * 背景：复制/保存/钉图时不一定会触发轮询（窗口没开），但这些内容恰恰最需要能找回。
+ * 关键约束：历史关闭时什么都不做；记录失败只打日志，不影响截图主流程。
+ */
+function addToClipboardHistory(
+  deps: CaptureDeps,
+  bytes: Uint8Array,
+  width: number,
+  height: number
+): void {
+  if (!deps.clipboardHistoryEnabled()) return
+  try {
+    const image = imageFromBytes(bytes)
+    if (image.isEmpty()) return
+    deps.recordClipboardImage(image.toPNG(), width, height)
+  } catch (error) {
+    logDiagnostic('clipboard', `history capture failed: ${String(error)}`, 'warn')
+  }
+}
+
 export async function handleOverlayComplete(
   deps: CaptureDeps,
   payload: OverlayCompletePayload,
@@ -183,6 +208,10 @@ export async function handleOverlayComplete(
   parentWindow?: BrowserWindow
 ): Promise<void> {
   const image = imageFromBytes(payload.pngBytes)
+  // 复制/保存/钉图都离不开系统剪贴板或文件，记一条剪贴板历史，用户之后能找回
+  if (payload.action === 'copy' || payload.action === 'save' || payload.action === 'pin') {
+    addToClipboardHistory(deps, payload.pngBytes, payload.selection.width, payload.selection.height)
+  }
   logDiagnostic(
     'save',
     `overlay complete action=${payload.action} bytes=${payload.pngBytes.length} empty=${image.isEmpty()}`
@@ -206,16 +235,21 @@ export async function handleOverlayComplete(
       ]
     }
     // 有父窗口时对话框以它为 owner 并显示在其上层，避免全屏应用在前台时对话框被遮挡。
+    // 目录默认打开上次保存的文件夹，首次或文件夹已失效时回到图片目录。
     logDiagnostic('save', `save dialog open parent=${Boolean(parentWindow)}`)
-    const result = parentWindow
-      ? await dialog.showSaveDialog(parentWindow, saveOptions)
-      : await dialog.showSaveDialog(saveOptions)
+    const result = await showSaveDialogRemembering(
+      deps.settingsStore,
+      parentWindow ?? null,
+      saveOptions,
+      app.getPath('pictures')
+    )
     logDiagnostic(
       'save',
       `save dialog result canceled=${result.canceled} path=${result.filePath ? 'set' : 'none'}`
     )
     if (!result.canceled && result.filePath) {
       saveImageBytes(payload.pngBytes, result.filePath)
+      rememberSaveDir(deps.settingsStore, result.filePath)
       notify(
         t(deps.settingsStore.get().language, '已保存：{path}', {
           path: result.filePath

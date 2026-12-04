@@ -92,33 +92,73 @@ export function trimPathStart(points: Point[], distance: number): Point[] {
 }
 
 /**
- * 取回退一段路径后所在主线段的方向。
- * 这样收笔钩子只影响最后一小段，不会把整支箭头带歪。
+ * 箭头方向 = 从"离箭头尖至少 8px 的采样点"连到箭头尖的直线方向。
+ *
+ * 背景（2026-12-04 用户实测"拖拽画箭头错位"）：旧实现往回退 15–28px 取那一整段的方向。
+ * 手在收笔前停一下、最后再挪几像素，回退后那段就是停止前的旧方向；末段拐弯时更糟——
+ * 实测小钩偏 15°、急转偏 67°，箭头尖和线身对不上。
+ *
+ * 做法：先去掉末尾"手停住还在上报"的同位置点，再从箭头尖往回走，取第一个离它 ≥8px 的
+ * 采样点作为方向起点。既不会被停笔后一两个像素的抖动带偏，也永远顺着线身末端走；
+ * 线身进入箭头的方向也改成用这同一个方向（见 draw.ts），两边不会再错开。
+ * 第二个参数保留旧签名，方向不再依赖它。
  */
-export function endTangent(points: Point[], radius: number): Point | null {
+/**
+ * 箭头方向 = 收笔最后约 12px 的真实走向。
+ *
+ * 背景（2026-12-04 用户实测"拖拽画箭头错位"）：旧实现用"往回退 lookback（15–28px）
+ * 之后那条线段的方向"。收笔时手先停一下、再移动几个像素，回退后那一段就是静止前的旧方向；
+ * 末段拐弯时更糟——实测小钩偏 15°、急转偏 67°，箭头尖和线身对不上。
+ *
+ * 做法：先把末端"停笔"的重复点去掉（距离只有一个手抖的量），再从箭头尖往回量
+ * 一小段，用这段的直线方向。停笔不再带偏方向，箭头又始终顺着线身末端走，
+ * 不会出现"线从一侧进、箭头朝另一侧"的错位。
+ */
+export function endTangent(points: Point[], _radius?: number): Point | null {
   if (!points || points.length < 2) return null
-  const total = pathLength(points)
-  if (total <= radius) {
-    const start = points[0]
-    const end = points[points.length - 1]
-    const dx = end.x - start.x
-    const dy = end.y - start.y
-    const length = Math.hypot(dx, dy)
-    return length < 0.5 ? null : { x: dx / length, y: dy / length }
+  const cleaned = dropStalledTail(points)
+  if (cleaned.length >= 2) {
+    const tip = cleaned[cleaned.length - 1]
+    let travelled = 0
+    for (let i = cleaned.length - 1; i > 0; i -= 1) {
+      travelled += Math.hypot(cleaned[i].x - cleaned[i - 1].x, cleaned[i].y - cleaned[i - 1].y)
+      if (travelled >= STOP_TAIL_MIN || i === 1) {
+        const anchor = cleaned[i - 1]
+        const dx = tip.x - anchor.x
+        const dy = tip.y - anchor.y
+        const length = Math.hypot(dx, dy)
+        if (length < 0.5) return null
+        return { x: dx / length, y: dy / length }
+      }
+    }
   }
-  let travelled = 0
-  let i = points.length - 1
-  while (i > 0 && travelled < radius) {
-    travelled += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
-    i -= 1
-  }
-  const a = points[i]
-  const b = points[Math.min(i + 1, points.length - 1)]
-  const dx = b.x - a.x
-  const dy = b.y - a.y
+  const start = points[0]
+  const last = points[points.length - 1]
+  const dx = last.x - start.x
+  const dy = last.y - start.y
   const length = Math.hypot(dx, dy)
-  if (length < 0.5) return null
-  return { x: dx / length, y: dy / length }
+  return length < 0.5 ? null : { x: dx / length, y: dy / length }
+}
+
+/** 方向起点至少离箭头尖这么远：避免被停笔后一两个像素的抖动带偏方向 */
+const STOP_TAIL_MIN = 8
+/** 两个相邻点这么近，视为"手停住了还在上报"，不算真实移动 */
+const STALL_EPSILON = 0.5
+
+/**
+ * 去掉路径末尾连续的同位置点（手停在屏幕上、或提笔时指针还在上报同一位置）。
+ * 只去掉"相邻点几乎重合"的尾巴，不动中间的正常采样。
+ */
+export function dropStalledTail(points: Point[]): Point[] {
+  if (points.length < 2) return points ? points.slice() : points
+  let end = points.length - 1
+  while (end > 0) {
+    const a = points[end]
+    const b = points[end - 1]
+    if (Math.hypot(a.x - b.x, a.y - b.y) > STALL_EPSILON) break
+    end -= 1
+  }
+  return points.slice(0, end + 1)
 }
 
 /**

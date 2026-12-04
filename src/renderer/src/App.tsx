@@ -10,6 +10,7 @@ import { FeedbackApp } from './feedback/FeedbackApp'
 import { WhatsNewApp } from './whats-new/WhatsNewApp'
 import { PurchaseApp } from './purchase/PurchaseApp'
 import { ShareApp } from './share/ShareApp'
+import { ClipboardApp } from './clipboard/ClipboardApp'
 
 function currentRoute(): string {
   return window.location.hash.replace(/^#\/?/, '').split('?')[0] || 'settings'
@@ -27,5 +28,6 @@ export default function App(): JSX.Element {
   if (route === 'whats-new') return <WhatsNewApp />
   if (route === 'purchase') return <PurchaseApp />
   if (route === 'share') return <ShareApp />
+  if (route === 'clipboard') return <ClipboardApp />
   return <SettingsApp />
 }

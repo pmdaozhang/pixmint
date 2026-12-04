@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pixmint · 聚光灯图标方案</title>
+<style>
+  :root {
+    --bg: #0e0f12;
+    --panel: #15171c;
+    --panel-2: #1b1e24;
+    --line: #262a33;
+    --text: #eceef2;
+    --muted: #8b919d;
+    --accent: #4c8dff;
+    --ok: #34c77b;
+    --cell: 30px;
+    --sel: rgba(255, 255, 255, 0.14);
+    --radius: 10px;
+    --font: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+  body { padding: 40px 28px 64px; }
+  h1 { font-size: 22px; font-weight: 650; letter-spacing: 0.2px; margin: 0 0 6px; }
+  .lead { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0 0 28px; max-width: 760px; }
+
+  .toolbar-preview {
+    display: flex; align-items: center; gap: 8px;
+    background: #22252c; border: 1px solid var(--line);
+    padding: 6px 10px; border-radius: 14px; width: max-content;
+    box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    margin-bottom: 34px;
+  }
+  .tb-label { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .ss-cell {
+    width: var(--cell); height: var(--cell); border: 0; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: #d7dbe3; padding: 0;
+  }
+  .ss-cell svg { width: 21px; height: 21px; }
+  .ss-cell.on { background: var(--sel); color: #fff; }
+  .div { width: 1px; height: 18px; background: #343845; margin: 0 2px; }
+  .width-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 0; background: transparent; }
+  .width-dot i { width: 11px; height: 11px; border-radius: 50%; background: #e64545; display: block; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px;
+  }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+  .card-head h2 { font-size: 15px; font-weight: 650; margin: 0; }
+  .tag { font-size: 11px; color: var(--muted); }
+  .desc { font-size: 12.5px; color: var(--muted); line-height: 1.65; margin: 6px 0 16px; min-height: 42px; }
+
+  .states { display: flex; align-items: center; gap: 20px; }
+  .state { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .state span { font-size: 11px; color: var(--muted); }
+  .stage {
+    width: 64px; height: 64px; border-radius: 12px;
+    display: grid; place-items: center; background: #22252c;
+  }
+  .stage svg { width: 44px; height: 44px; }
+  .mini { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: #22252c; }
+  .mini svg { width: 21px; height: 21px; }
+  .mini.on { background: var(--sel); color: #fff; }
+  .pick {
+    margin-top: 14px; width: 100%; border: 1px solid #343845; background: #1f2229; color: var(--text);
+    border-radius: 9px; padding: 8px 10px; font-size: 12.5px; font-family: inherit; cursor: pointer;
+  }
+  .pick:hover { border-color: #4a5060; }
+  .pick[aria-pressed="true"] { border-color: var(--accent); color: #cfe0ff; background: rgba(76,141,255,.12); }
+  .detail { margin-top: 12px; font-size: 12px; line-height: 1.75; }
+  .detail dt { color: var(--muted); margin-top: 8px; font-size: 11px; }
+  .detail dd { margin: 2px 0 0; }
+  .donot { color: #8b919d; }
+  .foot { margin-top: 34px; color: var(--muted); font-size: 12.5px; line-height: 1.8; max-width: 780px; }
+  code { background: #1f2229; border: 1px solid #2c303a; border-radius: 5px; padding: 1px 5px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+  <h1>聚光灯 · 六个图标方案</h1>
+  <p class="lead">
+    设计约束：工具栏按钮只有 21px，光锥必须是实心填充（细描边在 21px 下会糊成灰块）；同一图标的线性风格要与现有
+    「矩形 / 椭圆」等工具保持同一套笔触，再降一级复杂度即可。下面按真实的二级面板顺序排列：聚光灯在最左，紧跟粗细控件。
+  </p>
+
+  <div class="toolbar-preview" aria-label="工具栏预览">
+    <span id="pick-slot"></span>
+    <button class="width-dot" title="粗细" aria-label="粗细"><i></i></button>
+    <span class="div"></span>
+    <button class="ss-cell" aria-label="矩形">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+    <button class="ss-cell" aria-label="椭圆">
+      <svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="8" ry="6" stroke="currentColor" stroke-width="1.8"/></svg>
+    </button>
+    <span class="tb-label">所选项 → 替换最左格</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <p class="foot">
+    选择逻辑：A 最好认（漏斗形光锥自带方向感），B 最贴你给的参考图（光圈+光柱），C 最干净（几乎不可能和别的工具混淆），D 最有“聚光”的戏剧感但小尺寸下最弱，E/F 是两端取舍。<br>
+    你在卡片里选一个，我就把对应 SVG 填进 <code>Toolbar.tsx</code> 的 <code>SpotlightIcon</code>，跑 typecheck / test / build 后让你在应用里看实际效果。
+  </p>
+
+<script>
+const icons = {
+  A: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9.4 3h5.2a1 1 0 0 1 1 1v1.4a1 1 0 0 1-1 1H9.4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="currentColor"/>
+        <path d="M8.6 6.6h6.8L20 17.4H4z" fill="currentColor"/>
+        <path d="M4.4 18.6h15.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>`,
+  B: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="9" y="2.6" width="6" height="3" rx="1" fill="currentColor"/>
+        <path d="M8.4 6.2h7.2l4.2 9.4H4.2z" fill="currentColor" fill-opacity="0.55"/>
+        <ellipse cx="12" cy="16.6" rx="7.2" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      </svg>`,
+  C: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7.2 3.6h9.6a1.6 1.6 0 0 1 1.6 1.6v1.2H5.6V5.2a1.6 1.6 0 0 1 1.6-1.6z" fill="currentColor"/>
+        <path d="M6.4 7.2h11.2l-3.4 8.2H9.8z" fill="currentColor" fill-opacity="0.5"/>
+        <path d="M9.8 16.4h4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>`,
+  D: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M10.2 2.4h3.6a.9.9 0 0 1 .9.9v1.5a.9.9 0 0 1-.9.9h-3.6a.9.9 0 0 1-.9-.9V3.3a.9.9 0 0 1 .9-.9z" fill="currentColor"/>
+        <path d="M9.6 6.3h4.8l5.4 8.4-3.4 1.5H7.6L4.2 14.7z" fill="currentColor"/>
+        <path d="M5.2 17.6h13.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>`,
+  E: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9.2 2.8h5.6a1 1 0 0 1 1 1v1.2a1 1 0 0 1-1 1H9.2a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z" fill="currentColor"/>
+        <path d="M8.5 6.4h7L20.6 18H3.4z" fill="currentColor" fill-opacity="0.24"/>
+        <path d="M8.5 6.4h7L20.6 18H3.4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>`,
+  F: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9.6 2.6h4.8a1 1 0 0 1 1 1v1.6a1 1 0 0 1-1 1H9.6a1 1 0 0 1-1-1V3.6a1 1 0 0 1 1-1z" fill="currentColor"/>
+        <path d="M8.8 6.4h6.4L18.6 13.6H5.4z" fill="currentColor" fill-opacity="0.72"/>
+        <path d="M4.6 15h14.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <ellipse cx="12" cy="15" rx="7.4" ry="4.2" fill="currentColor" fill-opacity="0.18"/>
+        <path d="M4.6 15a7.4 4.2 0 0 0 14.8 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>`
+};
+
+const cards = [
+  { k: 'A', name: '漏斗光锥', desc: '实心漏斗形光锥 + 底部一条地面线。方向感最强，缩到 21px 仍是清晰的“一束光打下来”。' },
+  { k: 'B', name: '参考图还原', desc: '灯头 + 半透明光柱 + 完整椭圆光圈，最接近你给的参考图；21px 下光圈会稍显拥挤。' },
+  { k: 'C', name: '极简光柱', desc: '宽灯头压扁成一条横杠，只留一小块光锥和一条短地线。最干净、最不容易和别的工具混淆。' },
+  { k: 'D', name: '舞台聚光', desc: '灯光从上方舞台顶棚斜射到地面，戏剧感最强；小尺寸下形状最复杂，识别速度最慢。' },
+  { k: 'E', name: '线性光锥', desc: '只描边、不填充，与现有矩形/椭圆的线形工具同一套笔触；代价是 21px 下会偏灰。' },
+  { k: 'F', name: '光圈笼罩', desc: '半透明锥体压在椭圆光圈上，像光罩住了地面一块；过渡最柔和，但在深色工具栏里对比度最低。' }
+];
+
+const grid = document.getElementById('grid');
+let chosen = null;
+cards.forEach((card) => {
+  const el = document.createElement('section');
+  el.className = 'card';
+  el.innerHTML = `
+    <div class="card-head"><h2>${card.k} · ${card.name}</h2><span class="tag">21px 实尺寸</span></div>
+    <p class="desc">${card.desc}</p>
+    <div class="states">
+      <div class="state"><div class="stage">${icons[card.k]}</div><span>放大</span></div>
+      <div class="state"><div class="mini">${icons[card.k]}</div><span>未选中</span></div>
+      <div class="state"><div class="mini on">${icons[card.k]}</div><span>选中</span></div>
+    </div>
+    <button class="pick" type="button" data-k="${card.k}" aria-pressed="false">用 ${card.k} 方案</button>
+  `;
+  grid.appendChild(el);
+});
+
+grid.addEventListener('click', (event) => {
+  const btn = event.target.closest('.pick');
+  if (!btn) return;
+  chosen = btn.dataset.k;
+  document.querySelectorAll('.pick').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  const slot = document.getElementById('pick-slot');
+  slot.innerHTML = `<button class="ss-cell on" aria-label="聚光灯">${icons[chosen]}</button>`;
+});
+</script>
+</body>
+</html>

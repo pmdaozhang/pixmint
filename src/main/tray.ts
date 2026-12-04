@@ -7,6 +7,10 @@ import { t, type Language } from '../shared/i18n'
 
 export interface TrayActions {
   onCapture: () => void
+  /** 打开剪贴板历史面板 */
+  onClipboard?: () => void
+  /** 剪贴板历史关闭时菜单里不出现这一项 */
+  isClipboardEnabled?: () => boolean
   onSettings: () => void
   onUpgrade: () => void
   onFeedback: () => void
@@ -81,6 +85,9 @@ export function buildTrayMenu(
   if (updateItems.length > 0) updateItems.push({ type: 'separator' })
   return Menu.buildFromTemplate([
     { label: t(language, '截图  F1'), click: actions.onCapture },
+    ...(actions.onClipboard && (actions.isClipboardEnabled?.() ?? true)
+      ? [{ label: t(language, '剪贴板历史'), click: actions.onClipboard }]
+      : []),
     { label: t(language, '设置'), click: actions.onSettings },
     ...updateItems,
     { type: 'separator' },
@@ -188,10 +195,19 @@ export function createTray(actions: TrayActions, language: Language): Tray {
     tray.setImage(downloading ? trayImage(downloadFrame) : trayImage())
   }, 60_000).unref()
   tray.setToolTip(`Pixmint ${app.getVersion()}`)
-  tray.setContextMenu(buildTrayMenu(actions, language))
+  // 右键也手动弹菜单：Windows 的 setContextMenu 只在"系统觉得菜单变了"时才重建，
+  // 会员状态在启动早期还没就绪，菜单会被定成错误的「终身会员」且一直不刷新
+  // （2026-12-04 用户实测：切到非会员版后托盘仍显示终身会员）。每次弹出前重建一次。
+  tray.removeAllListeners('right-click')
+  tray.on('right-click', () => {
+    if (tray.isDestroyed()) return
+    tray.setContextMenu(buildTrayMenu(actions, language))
+    tray.popUpContextMenu()
+  })
   // Windows 上 setContextMenu 后左键单击不会自动弹出，手动弹出；
   // 分享进度可能在菜单收起期间变化，弹出前重建一次，保证小字里的次数是最新的。
   tray.on('click', () => {
+    if (tray.isDestroyed()) return
     tray.setContextMenu(buildTrayMenu(actions, language))
     tray.popUpContextMenu()
   })
