@@ -30,11 +30,40 @@ async function launch(userData) {
     cwd: PROJECT,
     env: {
       ...process.env,
+      PIXMINT_USER_DATA_DIR: userData,
       PIXMINT_LICENSE_URL: 'http://127.0.0.1:1/v1',
       PIXMINT_DAILY_LIMITS: JSON.stringify(LIMITS),
       ELECTRON_RENDERER_URL: ''
     }
   })
+}
+
+async function waitPurchase(app, timeout = 12000) {
+  for (let i = 0; i < timeout / 300; i += 1) {
+    if (app.windows().some((w) => w.url().includes('#purchase'))) return true
+    await wait(300)
+  }
+  return false
+}
+
+/** 真实超限流程：第一次放行，第二次由入口层扣额度并弹购买窗 */
+async function exceedFeature(page, app, feature) {
+  const first = await page.evaluate(
+    (f) => window.snapglass.usage.testConsume(f).catch((e) => ({ error: String(e) })),
+    feature
+  )
+  assert(first?.allowed === true, '第一次 ' + feature + ' 应放行: ' + JSON.stringify(first))
+  await wait(1200)
+  const second = await page.evaluate(
+    (f) => window.snapglass.usage.testConsume(f).catch((e) => ({ error: String(e) })),
+    feature
+  )
+  // 测试身份选「会员」时 Pro 直接放行且不计数，第二次同样放行；免费身份才应被拦
+  const expectBlocked = first.limit !== -1
+  if (expectBlocked) assert(second?.allowed === false, '第二次 ' + feature + ' 应被拦: ' + JSON.stringify(second))
+  else assert(second?.allowed === true && second.used === 0, '会员身份 ' + feature + ' 应放行且不计数')
+  const opened = await waitPurchase(app)
+  return { first, second, opened, expectBlocked }
 }
 
 async function waitFor(app, fragment) {
@@ -52,7 +81,7 @@ async function setup(identity) {
   const page = await waitFor(app, '#settings')
   await page.waitForSelector('.settings-root', { timeout: 20000 })
   await wait(800)
-  return { app, page }
+  return { app, page, userData }
 }
 
 function closePurchase(app) {
@@ -69,41 +98,30 @@ function closePurchase(app) {
     const { app, page } = await setup(identity)
     out[identity] = {}
     try {
-      // 1) OCR 额度：未超限放行并计数；超限弹购买窗且不计数（Pro 始终放行）
-      const ocr = await page.evaluate(() => window.snapglass.usage.testConsume('ocr').catch((e) => ({ error: String(e) })))
-      out[identity].ocrFirst = ocr?.allowed ?? ocr
-      assert(ocr?.allowed === true, identity + ' 第一次 OCR 应放行: ' + JSON.stringify(ocr))
-      await wait(1200)
-      const purchaseOpen = app.windows().some((w) => w.url().includes('#purchase'))
-      out[identity].ocrSecond = { opened: purchaseOpen }
+      // 1) OCR 额度：超限弹购买窗且不计数（Pro 始终放行）
+      const ocr = await exceedFeature(page, app, 'ocr')
+      out[identity].ocrSecond = { opened: ocr.opened }
       await closePurchase(app)
       await wait(500)
-      if (identity === 'free') {
-        assert(purchaseOpen, '免费超限后应弹购买窗')
-      }
+      if (ocr.expectBlocked) assert(ocr.opened, '免费超限后应弹购买窗')
+      else assert(!ocr.opened, '会员身份不应弹购买窗')
 
       // 2) 翻译额度
-      const tr1 = await page.evaluate(() => window.snapglass.usage.testConsume('translate').catch((e) => ({ error: String(e) })))
-      out[identity].translateFirst = tr1?.allowed
-      assert(tr1?.allowed === true, identity + ' 第一次翻译应放行')
-      await wait(1200)
-      const trPurchase = app.windows().some((w) => w.url().includes('#purchase'))
-      out[identity].translateSecondOpened = trPurchase
+      const tr = await exceedFeature(page, app, 'translate')
+      out[identity].translateSecondOpened = tr.opened
       await closePurchase(app)
       await wait(400)
-      if (identity === 'free') assert(trPurchase, '免费翻译超限后应弹购买窗')
+      if (tr.expectBlocked) assert(tr.opened, '免费翻译超限后应弹购买窗')
+      else assert(!tr.opened, '会员身份不应弹购买窗')
 
       // 3) GIF / 视频录制：入口层按额度拦截（Pro 放行）
       for (const feature of ['gif', 'video']) {
-        const r = await page.evaluate((f) => window.snapglass.usage.testConsume(f).catch((e) => ({ error: String(e) })), feature)
-        out[identity][feature + 'First'] = r?.allowed
-        assert(r?.allowed === true, identity + ' 第一次 ' + feature + ' 应放行')
-        await wait(1200)
-        const opened = app.windows().some((w) => w.url().includes('#purchase'))
-        out[identity][feature + 'SecondOpened'] = opened
+        const r = await exceedFeature(page, app, feature)
+        out[identity][feature + 'SecondOpened'] = r.opened
         await closePurchase(app)
         await wait(400)
-        if (identity === 'free') assert(opened, '免费 ' + feature + ' 超限后应弹购买窗')
+        if (r.expectBlocked) assert(r.opened, '免费 ' + feature + ' 超限后应弹购买窗')
+        else assert(!r.opened, '会员身份不应弹购买窗')
       }
 
       // 4) 聚光灯：免费每天限次，会员不限

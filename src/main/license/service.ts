@@ -453,6 +453,8 @@ export class LicenseService {
         lastRefreshAt: now,
         lastSeenAt: now
       })
+      // 与 saveActivation 一致：支付确认后立即通知设置/剪贴板窗刷新，不必等下次读取状态
+      this.options.onChange?.()
     }
     return response
   }

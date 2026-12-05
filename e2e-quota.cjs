@@ -24,6 +24,7 @@ async function waitForPage(app, selector, timeout = 20000) {
 
 ;(async () => {
   const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'pixmint-quota-'))
+  fs.writeFileSync(path.join(userData, 'identity-test.json'), JSON.stringify({ version: 2, identity: 'free', switchedAt: Date.now(), freeSince: Date.now() }))
   const now = new Date()
   const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
     now.getDate()
@@ -45,7 +46,8 @@ async function waitForPage(app, selector, timeout = 20000) {
     env: {
       ...process.env,
       PIXMINT_USER_DATA_DIR: userData,
-      PIXMINT_ENFORCE_QUOTA: '1'
+      PIXMINT_ENFORCE_QUOTA: '1',
+      PIXMINT_LICENSE_URL: 'http://127.0.0.1:1/v1'
     }
   })
   try {
@@ -57,6 +59,7 @@ async function waitForPage(app, selector, timeout = 20000) {
     await overlay.mouse.up()
     await overlay.waitForSelector('.tooldock', { timeout: 8000 })
     await overlay.locator('.act[data-action="ocr"]').click()
+    await sleep(2000)
 
     const purchase = await waitForPage(app, '.pc-card', 15000)
     const headline = (await purchase.locator('.pc-body h1').innerText()).trim()

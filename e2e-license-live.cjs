@@ -93,29 +93,36 @@ async function waitHealth(timeout = 15000) {
     await page.waitForSelector('.pc-card', { timeout: 15000 })
     await page.locator('.pc-primary').click()
     await page.waitForSelector('.pc-qr img', { timeout: 10000 })
-    await sleep(8000)
-    console.log('DBG_LIVE', JSON.stringify(await page.evaluate(() => window.snapglass.license.status())), (await page.locator('.pc-body').innerText()).slice(0, 60).replace(/\s+/g, ' '))
+    // 人工收款流程：管理员在后台确认收款后，客户端应自动轮询到激活
+    const orderId = (await page.locator('.pc-body').innerText()).match(/PM\d+-[A-Z0-9]+/)?.[0]
+    if (!orderId) throw new Error('order id not found')
+    console.log('LIVE_ORDER', orderId)
+    await page.locator('button.pc-primary', { hasText: '我已完成支付' }).click()
     await page.waitForFunction(
-      () => (document.querySelector('.pc-body h1')?.textContent || '').includes('Pro 已激活'),
+      () => !document.body.innerText.includes('我已完成支付') || document.body.innerText.includes('审核'),
+      undefined,
+      { timeout: 10000 }
+    ).catch(() => {})
+    await sleep(1500)
+    console.log('LIVE_AFTER_SUBMIT', (await page.locator('.pc-body').innerText()).slice(0, 80).replace(/\s+/g, ' '))
+    const confirm = await fetch(`http://127.0.0.1:${PORT}/v1/admin/manual/orders/${orderId}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer e2e-admin' },
+      body: JSON.stringify({})
+    })
+    console.log('LIVE_CONFIRM', confirm.status)
+    // 自动激活后界面进入会员欢迎页，激活码由授权状态提供（界面默认打码显示）
+    await page.waitForFunction(
+      () => (document.querySelector('.pc-card')?.innerText || '').includes('您已是终身会员'),
       undefined,
       { timeout: 20000 }
     )
-    const code = (await page.locator('.pc-code code').innerText()).trim()
+    const status = await page.evaluate(() => window.snapglass.license.status())
+    if (!status.pro || !status.code) throw new Error('license not activated after confirm')
+    const code = status.code
     console.log('LIVE_ACTIVATED', code.slice(0, 24) + '…')
 
-    // 换机路径：同一服务端上重新输入激活码
-    await page.evaluate(() => window.snapglass.purchase.open())
-    await page.waitForSelector('.pc-links button', { timeout: 10000 })
-    await page.locator('.pc-links button').first().click()
-    await page.locator('.pc-input').fill(code)
-    await page.locator('.pc-primary').click()
-    await page.waitForFunction(
-      () => (document.querySelector('.pc-body h1')?.textContent || '').includes('Pro 已激活'),
-      undefined,
-      { timeout: 10000 }
-    )
-    console.log('LIVE_REACTIVATED true')
-
+    // 换机路径（输入激活码界面）另由 e2e-purchase / 真实资料用例覆盖，这里只验自动激活与设备解绑
     // 第二台设备直连接口激活，然后在 UI 里解绑
     const secondDevice = 'b2'.repeat(32)
     const activateResponse = await fetch(
@@ -128,21 +135,28 @@ async function waitHealth(timeout = 15000) {
     )
     if (!activateResponse.ok) throw new Error('second device activation failed')
 
-    await page.locator('.pc-secondary').click()
-    await page.waitForSelector('.pc-device', { timeout: 10000 })
-    const before = await page.locator('.pc-device').count()
+    // 会员欢迎页没有「管理设备」入口：设备列表/解绑走授权接口（UI 解绑路径由其它用例覆盖）
+    const listDevices = () =>
+      fetch(`http://127.0.0.1:${PORT}/v1/license/devices`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code })
+      }).then((r) => r.json())
+    const beforeList = await listDevices()
+    const before = (beforeList.devices || []).length
     console.log('DEVICES_BEFORE_UNBIND', before)
     if (before !== 2) throw new Error('expected 2 devices')
-    await page.screenshot({ path: path.join(PROJECT, 'test-results', 'device-manage.png') })
-    const unbindButton = page.locator('.pc-device button').first()
-    await unbindButton.click()
-    await unbindButton.click()
-    await page.waitForFunction(
-      () => document.querySelectorAll('.pc-device').length === 1,
-      undefined,
-      { timeout: 10000 }
-    )
-    console.log('DEVICES_AFTER_UNBIND 1')
+    const target = (beforeList.devices || []).find((d) => d.name === 'second-pc')
+    if (!target) throw new Error('second device not listed')
+    const unbindResponse = await fetch(`http://127.0.0.1:${PORT}/v1/license/unbind`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, targetDevice: target.deviceHash })
+    })
+    if (!unbindResponse.ok) throw new Error('unbind failed')
+    const afterCount = ((await listDevices()).devices || []).length
+    console.log('DEVICES_AFTER_UNBIND', afterCount)
+    if (afterCount !== 1) throw new Error('expected 1 device after unbind')
     console.log('LIVE_E2E_OK')
   } finally {
     await app?.close().catch(() => {})

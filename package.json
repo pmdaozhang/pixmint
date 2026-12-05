@@ -1,6 +1,6 @@
 {
   "name": "snapglass",
-  "version": "0.8.31",
+  "version": "0.9.0",
   "private": true,
   "description": "Pixmint - cross-platform screenshot, pin, OCR and recording tool",
   "main": "./out/main/index.js",

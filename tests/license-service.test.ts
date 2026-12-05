@@ -152,4 +152,32 @@ describe('LicenseService 开发版会员预览', () => {
     expect(service.status().pro).toBe(true)
     expect(service.status().code).toBe('PM261204-REAL01')
   })
+
+  it('人工收款订单确认后：保存授权并立即通知窗口刷新', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pixmint-license-'))
+    const store = new LicenseStore(join(dir, 'license.json'), PLAIN_CIPHER)
+    let changes = 0
+    const token = makeSignedToken()
+    const service = new LicenseService({
+      store,
+      deviceId: () => 'device-a',
+      fetchImpl: (async () =>
+        new Response(JSON.stringify({ status: 'paid', token, code: 'PM261205-ORDER1' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        })) as never,
+      now: () => NOW,
+      onChange: () => {
+        changes += 1
+      }
+    })
+    await service.manualOrderStatus('PM261205-ORDER1', 'order-token')
+    expect(store.get().token).toBe(token)
+    expect(changes).toBe(1)
+    expect(service.status().pro).toBe(true)
+    changes = 0
+
+    await service.manualOrderStatus('PM261205-ORDER1', 'order-token')
+    expect(changes).toBe(1)
+  })
 })
